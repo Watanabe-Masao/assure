@@ -80,3 +80,38 @@ describe("並べた数の桁をそろえる", () => {
     expect(check(p, book as never, D).findings.every((f) => f.ok)).toBe(true);
   });
 });
+
+// 値域・図の印・恒等式を複数のデータで当てる（2026-12-11。保証の 2〜3 段目の穴を埋める）。
+// 想定する故障と見つけ方：
+//   ありえない元のデータ（負の販売数）から出た数 → ページと定義は一致しても、定義の本の値域で止める
+//   図（SVG）の中の数 → text の印を読んで比べる。座標などの属性の数字は、印の無い数に数えない
+//   1 組のデータで偶然成り立つ「恒等式」→ 出どころの例のデータでも当てて見つける
+describe("値域・図の印・恒等式の当て方", () => {
+  it("値域：負の販売数から出た −113% は、ページと定義が一致しても止める", () => {
+    const bad = { ...D, week2: "-10" };
+    const r = check(render(SRC, B, bad), book as never, bad);
+    const f = r.findings.find((x) => x.id === "stats2:ch06-change-1-2" && x.fmt === "pct:0")!;
+    expect(f.ok).toBe(false);
+    expect(f.why).toMatch(/下の端 -1/);
+    expect(r.ranges.some((x) => !x.ok)).toBe(true);
+    expect(report.ranges.length).toBeGreaterThan(0);
+    expect(report.ranges.every((x) => x.ok)).toBe(true);
+  });
+  it("図（SVG）の text の印を読み、座標の数字は印の無い数に数えない", () => {
+    const svg = `<svg width="380" height="200"><rect x="10" y="20" width="40" height="120"/><text x="12" y="30" data-fmt="pct:1" data-def="stats2:ch06-change-1-3">12.5</text><text x="60" y="30"><tspan data-data="week1">80</tspan></text></svg>`;
+    const r = check(svg, book as never, D);
+    expect(r.findings.map((f) => [f.id, f.ok])).toEqual([["stats2:ch06-change-1-3", true], ["week1", true]]);
+    expect(r.unmarked).toEqual([]);
+    expect(check(svg.replace(">12.5<", ">12.4<"), book as never, D).findings.some((f) => !f.ok)).toBe(true);
+    expect(check(svg.replace("<tspan data-data=\"week1\">80</tspan>", "80"), book as never, D).unmarked.map((u) => u.text)).toEqual(["80"]);
+  });
+  it("恒等式は、出どころの例のデータでも当てる（1 組のデータで偶然成り立つ式を見つける）", () => {
+    const b = JSON.parse(JSON.stringify(book));
+    const d = b.definitions.find((x: { id: string }) => x.id === "stats2:ch06-change-1-3");
+    // 誤った「恒等式」：全体＝足した値−0.025（80→100→90 のときだけ成り立つ）
+    d.identities = [{ why: "誤った式", equals: { call: "P-SUB", args: [{ def: "stats2:ch06-naive-sum" }, { num: "0.025" }] } }];
+    expect(check(page, b, D).identities.every((x) => x.ok)).toBe(true); // ページのデータだけでは見つからない
+    d.examples = [{ data: { week1: "100", week2: "200", week3: "100" }, answer: "0", source: "見本の例（試験用）" }];
+    expect(check(page, b, D).identities.some((x) => !x.ok)).toBe(true);
+  });
+});
