@@ -4,7 +4,7 @@
     "tally",
     "tally-math"
   ],
-  "commit": "9b7640bffae6b599d13f77ffdc160fc926f1674d",
+  "commit": "9f0832ee574a471e52fa959c5bd4b2c4d6f9066a",
   "files": {
     "tally-math/tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
     "tally-math/tally-math.mjs": "90a9ec36a4a79e26653b4c951bb486725d6a1dc8279fe8e267d57163ef938ce5",
