@@ -1,0 +1,5 @@
+{
+ "note": "教材の写し（stats2-course の content/textbook/CH-06/s-chain.md の表。2026-12-11 に写した）。元のデータ：結び付けに渡す前の値",
+ "source": "Watanabe-Masao/stats2-course 1a5acd1 content/textbook/CH-06/s-chain.md",
+ "values": { "week1": "80", "week2": "100", "week3": "90" }
+}

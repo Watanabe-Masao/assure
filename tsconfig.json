@@ -25,6 +25,8 @@
   },
   "include": [
     "test",
-    "scripts/*.ts"
+    "scripts/*.ts",
+    "src",
+    "consumers"
   ]
 }

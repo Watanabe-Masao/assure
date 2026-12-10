@@ -1,0 +1,71 @@
+// 教材の写しで、本物の数を端から端まで通す（2026-12-11）：第 6 章 6.4「増減を重ねる」の 12.5%増（80 → 100 → 90 パック）。
+// 流れ：元のデータ（consumers/stats2/data.json）→ 結び付け（src/bind.ts。定義の本の id → Tally の ID の組み合わせ）→ ページの文字
+//       → 照合（src/check.ts。結び付けのコードを使わず、元のデータと定義の本と Tally で計算し直してページの文字と比べる）。
+// 想定する故障と見つけ方：
+//   ページの文字の書き換え・丸めの違い・元のデータの渡し間違い → 照合がページの文字と比べて見つける
+//   定義の本の式の誤り（結び付けと照合が共有するので、両方が同じ誤りを出す）→ 恒等式で見つける
+//   照合が結び付けのコードを使う（自分で自分を確かめる）→ 形の確かめで止める
+//   印の無い数（直書き）→ 一覧に出し、上限を超えたら止める
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import book from "../consumers/stats2/definitions.json";
+import data from "../consumers/stats2/data.json";
+import limits from "../consumers/stats2/limits.json";
+import { render } from "../consumers/stats2/render";
+import { bind, type Book } from "../src/bind";
+import { check } from "../src/check";
+
+const SRC = readFileSync(join(__dirname, "..", "consumers", "stats2", "pages", "CH-06-s-chain.src.md"), "utf8");
+const B = book as unknown as Book;
+const D = data.values;
+const page = render(SRC, B, D);
+const report = check(page, book as never, D);
+
+describe("教材の写し：第 6 章 6.4 増減を重ねる", () => {
+  it("ページの数は全部、照合で計算し直した文字と一致し、恒等式も成り立つ", () => {
+    const bad = report.findings.filter((f) => !f.ok).map((f) => `${f.id}（${f.fmt ?? "データ"}）：ページ ${f.page} ／ 照合 ${f.expected ?? "—"}：${f.why}`);
+    expect(bad, bad.join("\n")).toEqual([]);
+    expect(report.identities.filter((x) => !x.ok)).toEqual([]);
+    expect(report.findings.length).toBeGreaterThan(0);
+  });
+  it("12.5%増は、元のデータからページの文字まで通り、保証の 2 段目まで届く", () => {
+    const f = report.findings.find((x) => x.id === "stats2:ch06-change-1-3" && x.fmt === "pct:1")!;
+    expect(f).toMatchObject({ page: "12.5", ok: true, level: 2 });
+    const b = bind(B, "stats2:ch06-change-1-3", D);
+    expect(b.ok && b.via).toEqual(["C-RELATIVE-CHANGE", "P-SUB", "P-DIV"]);
+  });
+  it("印の無い数（直書き）は一覧に出し、上限を超えたら止める", () => {
+    const lim = (limits as unknown as Record<string, number>)["CH-06-s-chain"]!;
+    expect(report.unmarked.length).toBeLessThanOrEqual(lim);
+    expect(report.unmarked.some((u) => u.text === "8" && u.around.includes("8パック"))).toBe(true);
+    console.log(`CH-06-s-chain：印の付いた数 ${report.findings.length}（定義 ${report.findings.filter((f) => f.kind === "def").length}・データ ${report.findings.filter((f) => f.kind === "data").length}）・印の無い数 ${report.unmarked.length}：${report.unmarked.map((u) => u.text).join(" ")}`);
+  });
+  it("照合は結び付けのコードを読まない", () => {
+    const src = readFileSync(join(__dirname, "..", "src", "check.ts"), "utf8");
+    expect(src).not.toMatch(/from\s+["'][^"']*bind["']/);
+  });
+});
+
+// 照合の壊し方：わざと誤らせると、照合がそれを見つけること（見つけなければ、照合は何も確かめていない）
+describe("照合は、誤りを見つける", () => {
+  const fails = (p: string, raw = D, b = book as never) => check(p, b, raw).findings.filter((f) => !f.ok).length;
+  it("ページの文字を書き換えると見つける（12.5 → 15.0）", () => {
+    expect(fails(page.replace(">12.5<", ">15.0<"))).toBeGreaterThan(0);
+  });
+  it("元のデータの渡し間違いを見つける（ページは 91 パックで作ったが、元のデータは 90）", () => {
+    expect(fails(render(SRC, B, { ...D, week3: "91" }))).toBeGreaterThan(0);
+  });
+  it("結び付けが断った数（無い定義）を見つける", () => {
+    expect(fails(render(SRC.replace("stats2:ch06-change-1-3|pct:1", "stats2:nope|pct:1"), B, D))).toBeGreaterThan(0);
+  });
+  it("定義の本の式の誤りは、ページとの比べでは見つからず、恒等式で見つける", () => {
+    const wrong = JSON.parse(JSON.stringify(book));
+    const d = wrong.definitions.find((x: { id: string }) => x.id === "stats2:ch06-change-1-3");
+    d.expr.args.reverse(); // 基準の取り違え：(80−90)÷90
+    const p = render(SRC, wrong as Book, D);
+    const r = check(p, wrong, D);
+    expect(r.findings.filter((f) => !f.ok)).toEqual([]); // 共有する物の誤りは、両方が同じ誤りを出す
+    expect(r.identities.some((x) => !x.ok)).toBe(true);
+  });
+});
