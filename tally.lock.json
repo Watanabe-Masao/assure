@@ -1,0 +1,18 @@
+{
+  "repo": "Watanabe-Masao/tally",
+  "package": "tally-math",
+  "commit": "78aca6043e2dc21ac673d7dd427e6c90eafb2439",
+  "files": {
+    "tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
+    "tally-math.mjs": "2abc2f93cc605e7780faf269ab997fb747bcb33320cfdd3d605718a42b30f6c3",
+    "types/core/index.d.ts": "f89a4f778a6fdaf0f411530eba2a12082ba5534d520f5f468e32332302ba0b33",
+    "types/core/rational.d.ts": "171c9a52c851d29a01bf5d80ab893aa7e424cf39802720cef59b4aec19846ca8",
+    "types/core/real.d.ts": "8bc55fd4679380218b4e692406f50becd977a1a2845d20256fdfe90eea5bbc55",
+    "types/core/round.d.ts": "989d513a90941afd79b968431c0a2f40b682ca09efd25284f31916aad1386c94",
+    "types/core/stats.d.ts": "4356905b09de951efa0d5158010ee4df8950bef7bfb8c3bc5943723edd03dac4",
+    "types/index.d.ts": "96e2ec7781162453e2a8bcce8e525113c59fa7d24e4c237b6c984489236c6d94",
+    "types/ops.d.ts": "0133b1582234cfed5b8a848fd3b84eff7f66d2df75bb8434325d05fbbcac076d",
+    "types/present/index.d.ts": "95c22bd77d4a28f5bf3d4fe56d552370d7ead7e7cc05b982aa6095ea2fb3e2a2",
+    "types/present/number.d.ts": "4528cd3d2105ec725829c7f682ea319cb425e68e0f32d189ef6a454410c75b06"
+  }
+}
