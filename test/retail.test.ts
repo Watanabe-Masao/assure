@@ -79,6 +79,53 @@ describe("小売の計数の契約", () => {
   });
 });
 
+// 量の種類（単位・範囲・率）で、式の使い方を値の前に確かめる。データは使わない。
+// 想定する故障：範囲の違う率で額を戻す式（Test4 の今の推定法の粗売上）を通す／推定法の前提（仕入の値入率を売上に当てる）を書かずに通す。
+describe("量の種類で、式の使い方を値の前に確かめる", () => {
+  const rules = Object.fromEntries(Object.entries(SPEC.ops).map(([k, op]) => [k, op?.quantity]));
+  const qOf = (all: Linked[], id: string): contract.Quantity | undefined => {
+    const byId = new Map(all.map((it) => [it.contract.id, it]));
+    const memo = new Map<string, contract.Quantity | undefined>();
+    const go = (k: string): contract.Quantity | undefined => {
+      if (memo.has(k)) return memo.get(k);
+      const it = byId.get(k)!;
+      const incoming = Object.fromEntries(Object.entries(it.sources).filter(([, s]) => s.from === "result").map(([sym, s]) => [sym, go((s as { contract: string }).contract)]));
+      const q = contract.quantityOf(rules, it.contract, incoming);
+      memo.set(k, q);
+      return q;
+    };
+    return go(id);
+  };
+  it("どの契約も、量を書き、量が合う", () => {
+    for (const it of items) {
+      expect(it.contract.quantity, `${it.contract.id} に量が無い`).toBeDefined();
+      for (const sy of it.contract.symbols) expect(sy.quantity, `${it.contract.id} の ${sy.key} に量が無い`).toBeDefined();
+      expect(() => qOf(items, it.contract.id), it.contract.id).not.toThrow();
+    }
+  });
+  const withGross = (tree: contract.TreeNode, sources: Linked["sources"], symbols: contract.SymbolSpec[]): Linked[] =>
+    items.map((it) => (it.contract.id === "R-EST-GROSS" ? { contract: { ...it.contract, tree, symbols }, sources } : it));
+  it("今の Test4 の粗売上の式（コア売上 ÷（1 − 店全体の売変率））は、データなしで止まる", () => {
+    const t4 = withGross(
+      { op: "div", args: [{ sym: "core" }, { op: "sub", args: [{ num: "1" }, { sym: "dsc" }] }] },
+      { core: { from: "result", contract: "R-CORE" }, dsc: { from: "result", contract: "R-DSC" } },
+      [
+        { key: "core", meaning: "コア売上", quantity: { unit: { 円: 1 }, scope: "コア" } },
+        { key: "dsc", meaning: "売変率", quantity: { ratio: true, scope: "店全体", unit: {} } },
+      ],
+    );
+    expect(() => qOf(t4, "R-EST-GROSS")).toThrow(/範囲の違う率.*戻して/);
+  });
+  it("推定法の前提（仕入の値入率を、売れたコアの品に当てる）を書かなければ止まる", () => {
+    const noAssume = items.map((it) =>
+      it.contract.id === "R-EST-COST"
+        ? { ...it, contract: { ...it.contract, symbols: it.contract.symbols.map((sy) => (sy.key === "mkp" ? { ...sy, conditions: [] } : sy)) } }
+        : it,
+    );
+    expect(() => qOf(noAssume, "R-EST-COST")).toThrow(/読み替えの仮定/);
+  });
+});
+
 // 書いた状態を、データで確かめる（言葉の定義と状態はセット。書くだけにしない）。
 // 状態がデータに現れているかは、ラベルでなく、ここで書いた判定（データから計算する）で見る：名札だけを付けた見本を通さないため。
 // 想定する故障：契約に書いた状態を、どのデータも作っていない（その状態の計算を一度も確かめていない）／確かめ方の無い状態を足す。

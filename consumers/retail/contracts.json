@@ -51,7 +51,13 @@
     "symbols": [
      {
       "key": "gp",
-      "meaning": "粗利益（円）"
+      "meaning": "粗利益（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "sales",
@@ -64,7 +70,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      }
     ],
     "citations": [
@@ -72,7 +84,12 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
       "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
      }
-    ]
+    ],
+    "quantity": {
+     "ratio": true,
+     "scope": "店全体",
+     "unit": {}
+    }
    },
    "sources": {
     "gp": {
@@ -170,7 +187,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "discount",
@@ -202,7 +225,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      }
     ],
     "citations": [
@@ -218,7 +247,12 @@
       "source": "渡辺さん（2026-12-10 の会話）",
       "locator": "売変の種類・花と産直・廃棄"
      }
-    ]
+    ],
+    "quantity": {
+     "ratio": true,
+     "scope": "店全体",
+     "unit": {}
+    }
    },
    "sources": {
     "sales": {
@@ -304,7 +338,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "仕入"
+      }
      },
      {
       "key": "cost",
@@ -317,7 +357,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "仕入"
+      }
      }
     ],
     "citations": [
@@ -329,7 +375,12 @@
       "source": "渡辺さん（2026-12-10 の会話）",
       "locator": "売変の種類・花と産直・廃棄"
      }
-    ]
+    ],
+    "quantity": {
+     "ratio": true,
+     "scope": "仕入",
+     "unit": {}
+    }
    },
    "sources": {
     "price": {
@@ -370,15 +421,33 @@
     "symbols": [
      {
       "key": "open",
-      "meaning": "期首在庫（原価。円）"
+      "meaning": "期首在庫（原価。円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "purchase",
-      "meaning": "総仕入原価（円）"
+      "meaning": "総仕入原価（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "close",
-      "meaning": "期末在庫（原価。円）"
+      "meaning": "期末在庫（原価。円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      }
     ],
     "citations": [
@@ -386,7 +455,13 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式"
      }
-    ]
+    ],
+    "quantity": {
+     "unit": {
+      "円": 1
+     },
+     "scope": "店全体"
+    }
    },
    "sources": {
     "open": {
@@ -432,11 +507,23 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "cogs",
-      "meaning": "売上原価（円）"
+      "meaning": "売上原価（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      }
     ],
     "citations": [
@@ -444,7 +531,13 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式"
      }
-    ]
+    ],
+    "quantity": {
+     "unit": {
+      "円": 1
+     },
+     "scope": "店全体"
+    }
    },
    "sources": {
     "sales": {
@@ -505,11 +598,23 @@
     "symbols": [
      {
       "key": "gp",
-      "meaning": "粗利益（円）"
+      "meaning": "粗利益（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "inclusion",
-      "meaning": "原価算入費（円）"
+      "meaning": "原価算入費（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "sales",
@@ -522,7 +627,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      }
     ],
     "citations": [
@@ -534,7 +645,12 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
       "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
      }
-    ]
+    ],
+    "quantity": {
+     "ratio": true,
+     "scope": "店全体",
+     "unit": {}
+    }
    },
    "sources": {
     "gp": {
@@ -579,17 +695,35 @@
     "symbols": [
      {
       "key": "total",
-      "meaning": "総売上（円）"
+      "meaning": "総売上（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      },
      {
       "key": "flower",
       "meaning": "花の売上（売価。円）",
-      "belongsTo": "売上納品（売上に対して仕入が発生する）"
+      "belongsTo": "売上納品（売上に対して仕入が発生する）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "花"
+      }
      },
      {
       "key": "direct",
       "meaning": "産直の売上（売価。円）",
-      "belongsTo": "売上納品（売上に対して仕入が発生する）"
+      "belongsTo": "売上納品（売上に対して仕入が発生する）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "産直"
+      }
      }
     ],
     "citations": [
@@ -601,7 +735,13 @@
       "source": "渡辺さん（2026-12-10 の会話）",
       "locator": "売変の種類・花と産直・廃棄"
      }
-    ]
+    ],
+    "quantity": {
+     "unit": {
+      "円": 1
+     },
+     "scope": "コア"
+    }
    },
    "sources": {
     "total": {
@@ -644,7 +784,13 @@
     "symbols": [
      {
       "key": "core",
-      "meaning": "コア売上（円）"
+      "meaning": "コア売上（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      },
      {
       "key": "discount",
@@ -676,7 +822,13 @@
          "min": "0"
         }
        }
-      ]
+      ],
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      }
     ],
     "citations": [
@@ -688,7 +840,13 @@
       "source": "渡辺さん（2026-12-10 の会話）",
       "locator": "売変の種類・花と産直・廃棄"
      }
-    ]
+    ],
+    "quantity": {
+     "unit": {
+      "円": 1
+     },
+     "scope": "コア"
+    }
    },
    "sources": {
     "core": {
@@ -737,15 +895,38 @@
     "symbols": [
      {
       "key": "gross",
-      "meaning": "粗売上（円）"
+      "meaning": "粗売上（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      },
      {
       "key": "mkp",
-      "meaning": "値入率"
+      "meaning": "値入率",
+      "quantity": {
+       "ratio": true,
+       "scope": "コア",
+       "unit": {}
+      },
+      "conditions": [
+       {
+        "kind": "assumption",
+        "text": "仕入の値入率が、売れたコアの品にもそのまま当てはまる（推定法の前提。仕入の率をコアの売上の率として読み替える）"
+       }
+      ]
      },
      {
       "key": "inclusion",
-      "meaning": "原価算入費（円）"
+      "meaning": "原価算入費（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "店全体"
+      }
      }
     ],
     "citations": [
@@ -753,7 +934,13 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式"
      }
-    ]
+    ],
+    "quantity": {
+     "unit": {
+      "円": 1
+     },
+     "scope": "コア"
+    }
    },
    "sources": {
     "gross": {
@@ -796,11 +983,23 @@
     "symbols": [
      {
       "key": "core",
-      "meaning": "コア売上（円）"
+      "meaning": "コア売上（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      },
      {
       "key": "cost",
-      "meaning": "推定原価（円）"
+      "meaning": "推定原価（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      }
     ],
     "citations": [
@@ -808,7 +1007,13 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式"
      }
-    ]
+    ],
+    "quantity": {
+     "unit": {
+      "円": 1
+     },
+     "scope": "コア"
+    }
    },
    "sources": {
     "core": {
@@ -861,11 +1066,23 @@
     "symbols": [
      {
       "key": "margin",
-      "meaning": "推定マージン（円）"
+      "meaning": "推定マージン（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      },
      {
       "key": "core",
-      "meaning": "コア売上（円）"
+      "meaning": "コア売上（円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      }
     ],
     "citations": [
@@ -877,7 +1094,12 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
       "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
      }
-    ]
+    ],
+    "quantity": {
+     "ratio": true,
+     "scope": "コア",
+     "unit": {}
+    }
    },
    "sources": {
     "margin": {
@@ -984,16 +1206,39 @@
     "symbols": [
      {
       "key": "gross",
-      "meaning": "粗売上（コア売上 ＋ 売変額。円）"
+      "meaning": "粗売上（コア売上 ＋ 売変額。円）",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      },
      {
       "key": "discount",
       "meaning": "売変額（円）",
-      "belongsTo": "コアの部門だけ"
+      "belongsTo": "コアの部門だけ",
+      "quantity": {
+       "unit": {
+        "円": 1
+       },
+       "scope": "コア"
+      }
      },
      {
       "key": "mkp",
-      "meaning": "値入率"
+      "meaning": "値入率",
+      "quantity": {
+       "ratio": true,
+       "scope": "コア",
+       "unit": {}
+      },
+      "conditions": [
+       {
+        "kind": "assumption",
+        "text": "仕入の値入率が、売れたコアの品にもそのまま当てはまる（推定法の前提。仕入の率をコアの売上の率として読み替える）"
+       }
+      ]
      }
     ],
     "citations": [
@@ -1005,7 +1250,12 @@
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式（推定法）"
      }
-    ]
+    ],
+    "quantity": {
+     "ratio": true,
+     "scope": "コア",
+     "unit": {}
+    }
    },
    "sources": {
     "gross": {
