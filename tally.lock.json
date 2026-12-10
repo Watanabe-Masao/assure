@@ -4,10 +4,10 @@
     "tally",
     "tally-math"
   ],
-  "commit": "5d5bab32cd420b609ebefa296b20c8d421c91169",
+  "commit": "637d95985ff55cf9a43b455ad8376a09fec50b02",
   "files": {
     "tally-math/tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
-    "tally-math/tally-math.mjs": "26b8221eb8c202e0f8a06684ce210276de10e0fc0e087da80283c535a92bd039",
+    "tally-math/tally-math.mjs": "e775d49d54cffb0ab82eb9eef7c18dccc1cb438dfdb3d372b33f5854f3111566",
     "tally-math/types/catalog.d.ts": "599b8b86192af7be888f771211bd6bf838884628b94f54b8f52973373fe5414a",
     "tally-math/types/core/index.d.ts": "a33f5cd349440f8375e738864f7323cd9b1bc8df4fa4371fb883137304eb551d",
     "tally-math/types/core/rational.d.ts": "171c9a52c851d29a01bf5d80ab893aa7e424cf39802720cef59b4aec19846ca8",
