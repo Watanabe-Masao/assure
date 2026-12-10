@@ -45,6 +45,7 @@ function judge(spec: Spec, c: Case): Verdict {
     id: `${c.id}`,
     version: 1,
     kind: "calc",
+    meaning: c.expr,
     tree: c.tree!,
     symbols: keys.map((k) => ({ key: k, meaning: "使う側のデータ" })),
     citations: [],

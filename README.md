@@ -12,6 +12,7 @@
 | `test/core-properties.test.ts` | 数学の性質（対称・同変・単調など）。種を固定した性質のテスト |
 | `test/core-boundary.test.ts` | 境目・定義域の外・値の種類 |
 | `test/present-number.test.ts` | 数の見せ方 |
+| `test/retail.test.ts` | 2 つ目の使う側の実例（小売の計数。`consumers/retail/`）を、つないだ契約の評価で確かめる。定義書から書き写した答え（`scripts/retail.py`）・登録簿の不変条件・誤った契約の木を見つけること |
 | `test/ledger.test.ts` | 使う側の台帳の写し（`ledger/`）を、使う側と同じ入口（契約の評価）で Tally に当て、出た数を 3 つの答えと突き合わせる。誤った芯を当てると不一致が出ることも確かめる |
 
 ## 台帳の突き合わせ
