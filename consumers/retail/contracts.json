@@ -1,0 +1,855 @@
+{
+ "note": "小売の計数の契約（2 つ目の使う側の実例）。定義は Test4 の定義書（citations）から写した。意味の正本は使う側（Test4）。ここは Tally の仕組みが統計以外でも動くかを確かめる見本",
+ "contracts": [
+  {
+   "contract": {
+    "id": "R-GPR",
+    "version": 1,
+    "kind": "calc",
+    "name": "粗利率（粗利 ÷ 売上。売上が 0 なら 0）",
+    "tree": {
+     "cases": [
+      {
+       "if": {
+        "op": "eq",
+        "args": [
+         {
+          "sym": "sales"
+         },
+         {
+          "num": "0"
+         }
+        ]
+       },
+       "then": {
+        "num": "0"
+       }
+      }
+     ],
+     "else": {
+      "op": "div",
+      "args": [
+       {
+        "sym": "gp"
+       },
+       {
+        "sym": "sales"
+       }
+      ]
+     }
+    },
+    "symbols": [
+     {
+      "key": "gp",
+      "meaning": "粗利益（円）"
+     },
+     {
+      "key": "sales",
+      "meaning": "売上（円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
+      "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
+     }
+    ]
+   },
+   "sources": {
+    "gp": {
+     "from": "data",
+     "ref": "粗利益"
+    },
+    "sales": {
+     "from": "data",
+     "ref": "総売上"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-DSC",
+    "version": 1,
+    "kind": "calc",
+    "name": "売変率（売変額 ÷（売上＋売変額）。分母が 0 なら 0）",
+    "tree": {
+     "cases": [
+      {
+       "if": {
+        "op": "eq",
+        "args": [
+         {
+          "op": "add",
+          "args": [
+           {
+            "sym": "sales"
+           },
+           {
+            "sym": "discount"
+           }
+          ]
+         },
+         {
+          "num": "0"
+         }
+        ]
+       },
+       "then": {
+        "num": "0"
+       }
+      }
+     ],
+     "else": {
+      "op": "div",
+      "args": [
+       {
+        "sym": "discount"
+       },
+       {
+        "op": "add",
+        "args": [
+         {
+          "sym": "sales"
+         },
+         {
+          "sym": "discount"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "symbols": [
+     {
+      "key": "sales",
+      "meaning": "売上（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "discount",
+      "meaning": "売変額（71〜74 の合計。円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
+      "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
+     },
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/discount-definition.md",
+      "locator": "5. 導出"
+     }
+    ]
+   },
+   "sources": {
+    "sales": {
+     "from": "data",
+     "ref": "総売上"
+    },
+    "discount": {
+     "from": "data",
+     "ref": "売変額"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-MKP",
+    "version": 1,
+    "kind": "calc",
+    "name": "値入率（（売価 − 原価）÷ 売価。売価が 0 なら 0）",
+    "tree": {
+     "cases": [
+      {
+       "if": {
+        "op": "eq",
+        "args": [
+         {
+          "sym": "price"
+         },
+         {
+          "num": "0"
+         }
+        ]
+       },
+       "then": {
+        "num": "0"
+       }
+      }
+     ],
+     "else": {
+      "op": "div",
+      "args": [
+       {
+        "op": "sub",
+        "args": [
+         {
+          "sym": "price"
+         },
+         {
+          "sym": "cost"
+         }
+        ]
+       },
+       {
+        "sym": "price"
+       }
+      ]
+     }
+    },
+    "symbols": [
+     {
+      "key": "price",
+      "meaning": "売価（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "cost",
+      "meaning": "原価（円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
+      "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
+     }
+    ]
+   },
+   "sources": {
+    "price": {
+     "from": "data",
+     "ref": "仕入売価"
+    },
+    "cost": {
+     "from": "data",
+     "ref": "仕入原価"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-INV-COGS",
+    "version": 1,
+    "kind": "calc",
+    "name": "売上原価（在庫法：期首在庫 ＋ 総仕入原価 − 期末在庫）",
+    "tree": {
+     "op": "sub",
+     "args": [
+      {
+       "op": "add",
+       "args": [
+        {
+         "sym": "open"
+        },
+        {
+         "sym": "purchase"
+        }
+       ]
+      },
+      {
+       "sym": "close"
+      }
+     ]
+    },
+    "symbols": [
+     {
+      "key": "open",
+      "meaning": "期首在庫（原価。円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "purchase",
+      "meaning": "総仕入原価（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "close",
+      "meaning": "期末在庫（原価。円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     }
+    ]
+   },
+   "sources": {
+    "open": {
+     "from": "data",
+     "ref": "期首在庫"
+    },
+    "purchase": {
+     "from": "data",
+     "ref": "総仕入原価"
+    },
+    "close": {
+     "from": "data",
+     "ref": "期末在庫"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-INV-GP",
+    "version": 1,
+    "kind": "calc",
+    "name": "粗利益（在庫法：総売上 − 売上原価）",
+    "tree": {
+     "op": "sub",
+     "args": [
+      {
+       "sym": "sales"
+      },
+      {
+       "sym": "cogs"
+      }
+     ]
+    },
+    "symbols": [
+     {
+      "key": "sales",
+      "meaning": "総売上（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "cogs",
+      "meaning": "売上原価（円）"
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     }
+    ]
+   },
+   "sources": {
+    "sales": {
+     "from": "data",
+     "ref": "総売上"
+    },
+    "cogs": {
+     "from": "result",
+     "contract": "R-INV-COGS"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-INV-GPR-AFTER",
+    "version": 1,
+    "kind": "calc",
+    "name": "原価算入費後粗利率（在庫法：（粗利益 − 原価算入費）÷ 総売上。総売上が 0 なら 0）",
+    "tree": {
+     "cases": [
+      {
+       "if": {
+        "op": "eq",
+        "args": [
+         {
+          "sym": "sales"
+         },
+         {
+          "num": "0"
+         }
+        ]
+       },
+       "then": {
+        "num": "0"
+       }
+      }
+     ],
+     "else": {
+      "op": "div",
+      "args": [
+       {
+        "op": "sub",
+        "args": [
+         {
+          "sym": "gp"
+         },
+         {
+          "sym": "inclusion"
+         }
+        ]
+       },
+       {
+        "sym": "sales"
+       }
+      ]
+     }
+    },
+    "symbols": [
+     {
+      "key": "gp",
+      "meaning": "粗利益（円）"
+     },
+     {
+      "key": "inclusion",
+      "meaning": "原価算入費（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "sales",
+      "meaning": "総売上（円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     },
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
+      "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
+     }
+    ]
+   },
+   "sources": {
+    "gp": {
+     "from": "result",
+     "contract": "R-INV-GP"
+    },
+    "inclusion": {
+     "from": "data",
+     "ref": "原価算入費"
+    },
+    "sales": {
+     "from": "data",
+     "ref": "総売上"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-CORE",
+    "version": 1,
+    "kind": "calc",
+    "name": "コア売上（総売上 − 花売価 − 産直売価）",
+    "tree": {
+     "op": "sub",
+     "args": [
+      {
+       "op": "sub",
+       "args": [
+        {
+         "sym": "total"
+        },
+        {
+         "sym": "flower"
+        }
+       ]
+      },
+      {
+       "sym": "direct"
+      }
+     ]
+    },
+    "symbols": [
+     {
+      "key": "total",
+      "meaning": "総売上（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "flower",
+      "meaning": "花売価（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "direct",
+      "meaning": "産直売価（円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     }
+    ]
+   },
+   "sources": {
+    "total": {
+     "from": "data",
+     "ref": "総売上"
+    },
+    "flower": {
+     "from": "data",
+     "ref": "花売価"
+    },
+    "direct": {
+     "from": "data",
+     "ref": "産直売価"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-EST-GROSS",
+    "version": 1,
+    "kind": "calc",
+    "name": "粗売上（推定法：コア売上 ÷（1 − 売変率））",
+    "tree": {
+     "op": "div",
+     "args": [
+      {
+       "sym": "core"
+      },
+      {
+       "op": "sub",
+       "args": [
+        {
+         "num": "1"
+        },
+        {
+         "sym": "dsc"
+        }
+       ]
+      }
+     ]
+    },
+    "symbols": [
+     {
+      "key": "core",
+      "meaning": "コア売上（円）",
+      "domain": {
+       "min": "0"
+      }
+     },
+     {
+      "key": "dsc",
+      "meaning": "売変率",
+      "domain": {
+       "min": "0",
+       "max": "1",
+       "maxOpen": true
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     }
+    ]
+   },
+   "sources": {
+    "core": {
+     "from": "result",
+     "contract": "R-CORE"
+    },
+    "dsc": {
+     "from": "result",
+     "contract": "R-DSC"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-EST-COST",
+    "version": 1,
+    "kind": "calc",
+    "name": "推定原価（推定法：粗売上 ×（1 − 値入率）＋ 原価算入費）",
+    "tree": {
+     "op": "add",
+     "args": [
+      {
+       "op": "mul",
+       "args": [
+        {
+         "sym": "gross"
+        },
+        {
+         "op": "sub",
+         "args": [
+          {
+           "num": "1"
+          },
+          {
+           "sym": "mkp"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sym": "inclusion"
+      }
+     ]
+    },
+    "symbols": [
+     {
+      "key": "gross",
+      "meaning": "粗売上（円）"
+     },
+     {
+      "key": "mkp",
+      "meaning": "値入率",
+      "domain": {
+       "min": "0",
+       "max": "1"
+      }
+     },
+     {
+      "key": "inclusion",
+      "meaning": "原価算入費（円）",
+      "domain": {
+       "min": "0"
+      }
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     }
+    ]
+   },
+   "sources": {
+    "gross": {
+     "from": "result",
+     "contract": "R-EST-GROSS"
+    },
+    "mkp": {
+     "from": "result",
+     "contract": "R-MKP"
+    },
+    "inclusion": {
+     "from": "data",
+     "ref": "原価算入費"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-EST-MARGIN",
+    "version": 1,
+    "kind": "calc",
+    "name": "推定マージン（推定法：コア売上 − 推定原価）",
+    "tree": {
+     "op": "sub",
+     "args": [
+      {
+       "sym": "core"
+      },
+      {
+       "sym": "cost"
+      }
+     ]
+    },
+    "symbols": [
+     {
+      "key": "core",
+      "meaning": "コア売上（円）"
+     },
+     {
+      "key": "cost",
+      "meaning": "推定原価（円）"
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     }
+    ]
+   },
+   "sources": {
+    "core": {
+     "from": "result",
+     "contract": "R-CORE"
+    },
+    "cost": {
+     "from": "result",
+     "contract": "R-EST-COST"
+    }
+   }
+  },
+  {
+   "contract": {
+    "id": "R-EST-RATE",
+    "version": 1,
+    "kind": "calc",
+    "name": "推定マージン率（推定法：推定マージン ÷ コア売上。コア売上が 0 なら 0）",
+    "tree": {
+     "cases": [
+      {
+       "if": {
+        "op": "eq",
+        "args": [
+         {
+          "sym": "core"
+         },
+         {
+          "num": "0"
+         }
+        ]
+       },
+       "then": {
+        "num": "0"
+       }
+      }
+     ],
+     "else": {
+      "op": "div",
+      "args": [
+       {
+        "sym": "margin"
+       },
+       {
+        "sym": "core"
+       }
+      ]
+     }
+    },
+    "symbols": [
+     {
+      "key": "margin",
+      "meaning": "推定マージン（円）"
+     },
+     {
+      "key": "core",
+      "meaning": "コア売上（円）"
+     }
+    ],
+    "citations": [
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式"
+     },
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
+      "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
+     }
+    ]
+   },
+   "sources": {
+    "margin": {
+     "from": "result",
+     "contract": "R-EST-MARGIN"
+    },
+    "core": {
+     "from": "result",
+     "contract": "R-CORE"
+    }
+   }
+  }
+ ],
+ "datasets": [
+  {
+   "name": "ふつうの月",
+   "data": {
+    "総売上": "12345678",
+    "売変額": "234567",
+    "粗利益": "3012345",
+    "仕入売価": "9876543",
+    "仕入原価": "7012345",
+    "期首在庫": "1500000",
+    "総仕入原価": "9100000",
+    "期末在庫": "1450000",
+    "原価算入費": "45678",
+    "花売価": "123456",
+    "産直売価": "234567"
+   }
+  },
+  {
+   "name": "売上が 0（休業）",
+   "data": {
+    "総売上": "0",
+    "売変額": "0",
+    "粗利益": "0",
+    "仕入売価": "0",
+    "仕入原価": "0",
+    "期首在庫": "800000",
+    "総仕入原価": "0",
+    "期末在庫": "800000",
+    "原価算入費": "0",
+    "花売価": "0",
+    "産直売価": "0"
+   }
+  },
+  {
+   "name": "粗利が赤字",
+   "data": {
+    "総売上": "1000000",
+    "売変額": "300000",
+    "粗利益": "-50000",
+    "仕入売価": "1000000",
+    "仕入原価": "1050000",
+    "期首在庫": "500000",
+    "総仕入原価": "1200000",
+    "期末在庫": "650000",
+    "原価算入費": "10000",
+    "花売価": "0",
+    "産直売価": "0"
+   }
+  },
+  {
+   "name": "売変が 0・端数の円",
+   "data": {
+    "総売上": "7",
+    "売変額": "0",
+    "粗利益": "3",
+    "仕入売価": "3",
+    "仕入原価": "1",
+    "期首在庫": "1",
+    "総仕入原価": "5",
+    "期末在庫": "2",
+    "原価算入費": "1",
+    "花売価": "1",
+    "産直売価": "1"
+   }
+  },
+  {
+   "name": "売上が 0 で売変だけある",
+   "data": {
+    "総売上": "0",
+    "売変額": "1000",
+    "粗利益": "0",
+    "仕入売価": "100",
+    "仕入原価": "100",
+    "期首在庫": "0",
+    "総仕入原価": "0",
+    "期末在庫": "0",
+    "原価算入費": "0",
+    "花売価": "0",
+    "産直売価": "0"
+   }
+  }
+ ]
+}
