@@ -4,7 +4,7 @@
 // 見つけ方：決まりごとの例と、任意の値での性質（fast-check）。
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { core as calc, present } from "../vendor/tally-math.mjs";
+import { core as calc, present } from "../vendor/tally-math/tally-math.mjs";
 
 fc.configureGlobal({ seed: 20261210 }); // 記録が走らせるたびに変わらないよう、種を固定する
 

@@ -6,7 +6,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import ref from "./fixtures/reference.json";
-import { core as calc, present } from "../vendor/tally-math.mjs";
+import { core as calc, present } from "../vendor/tally-math/tally-math.mjs";
 
 fc.configureGlobal({ seed: 20261210 }); // 札の確かめ・壊し方の記録が走らせるたびに変わらないよう、種を固定する
 
