@@ -2,7 +2,10 @@
 // アプリは Tally に直接触れず、ここを通す。式の置き場所を 1 つにする役（「教材で勝手に式を作らせない」）。
 // 確かめはしない（それは照合 src/check.ts の仕事。照合はこのファイルを読まない）。
 // 断り方：投げずに、値か断った理由を返す（Tally の call と同じ形）。
-import { call, core, present, type Datum } from "../vendor/tally-math/tally-math.mjs";
+import { call, CATALOG, core, present, type Datum } from "../vendor/tally-math/tally-math.mjs";
+
+/** Tally の関数の一覧（ID・引数・定義）。定義の本を書くときに読む（計算はしない）。 */
+export const TALLY_CATALOG = CATALOG.map((e) => ({ id: e.id, kind: e.kind, params: [...e.params], definition: e.definition }));
 
 /** 定義の式の節：Tally の ID の呼び出し・元のデータの名前・ほかの定義・数。 */
 export type Expr =
@@ -83,6 +86,39 @@ export function show(book: Book, id: string, data: Data, fmt: string): Shown {
     if (m[1] !== "num") v = step("P-MUL", [v, core.exact(core.q("100"))]);
     if (Array.isArray(v)) return { ok: false, reason: "並びは文字にしない（1 つの数だけ）" };
     return { ok: true, text: present.fixed(v as core.Value, Number(m[2])).text.replace(/^-/, "−"), via };
+  } catch (e) {
+    return { ok: false, reason: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/**
+ * 並べて比べる数を、同じ桁で見せる（同じページに「27.6」と「27.60」が並ばないように）。
+ * kind：num（そのまま）・pct（×100）・pctabs（絶対値を ×100）。桁は、それぞれがちょうど書ける最小の桁のいちばん大きい桁（maxDigits まで）。
+ * 返す fmt（例 pct:1）を、ページの印（data-fmt）に書けば、照合はその桁で確かめる。
+ */
+export function showAligned(
+  book: Book,
+  items: readonly { readonly id: string; readonly data: Data }[],
+  kind: "num" | "pct" | "pctabs",
+  maxDigits: number,
+): { ok: true; fmt: string; texts: string[] } | { ok: false; reason: string } {
+  try {
+    const vals = items.map(({ id, data }) => {
+      const b = bind(book, id, data);
+      if (!b.ok) throw new Refused(`${id}：${b.reason}`);
+      let v = b.value;
+      const one = (id2: string, args: Datum[]) => {
+        const r = call(id2, args);
+        if (!r.ok) throw new Refused(`${id2}：${r.reason}`);
+        return r.value;
+      };
+      if (kind === "pctabs") v = one("P-ABS", [v]);
+      if (kind !== "num") v = one("P-MUL", [v, core.exact(core.q("100"))]);
+      if (Array.isArray(v)) throw new Refused("並びは文字にしない（1 つの数だけ）");
+      return v as core.Value;
+    });
+    const r = present.aligned(vals, maxDigits);
+    return { ok: true, fmt: `${kind}:${r.digits}`, texts: r.shown.map((s) => s.text.replace(/^-/, "−")) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : String(e) };
   }

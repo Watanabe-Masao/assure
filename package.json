@@ -6,11 +6,13 @@
   "description": "Assure：Tally の外から、Tally が公開した束が約束どおりに計算するかを確かめる。Tally は Assure を知らない",
   "scripts": {
     "sync": "node scripts/sync-tally.mjs --from",
-    "check": "node scripts/sync-tally.mjs --check && python3 scripts/oracle.py --check && python3 scripts/ledger.py && python3 scripts/retail.py && tsc -p . && vitest run"
+    "check": "node scripts/sync-tally.mjs --check && python3 scripts/oracle.py --check && python3 scripts/ledger.py && python3 scripts/retail.py && tsc -p . && vitest run && node scripts/bundle.mjs --check",
+    "bundle": "node scripts/bundle.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
     "fast-check": "4.10.2",
+    "rolldown": "1.2.16",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }
