@@ -4,42 +4,144 @@
   {
    "id": "stats2:ch06-change-1-2",
    "meaning": "1週目から2週目への販売数の増減率（2週目 − 1週目）÷ 1週目",
-   "source": { "where": "教科書 第6章 6.4 増減を重ねる", "what": "増減率は前の値を基準にした変化の割合（6.2）" },
-   "expr": { "call": "C-RELATIVE-CHANGE", "args": [{ "data": "week1" }, { "data": "week2" }] }
+   "source": {
+    "where": "教科書 第6章 6.4 増減を重ねる",
+    "what": "増減率は前の値を基準にした変化の割合（6.2）"
+   },
+   "expr": {
+    "call": "C-RELATIVE-CHANGE",
+    "args": [
+     {
+      "data": "week1"
+     },
+     {
+      "data": "week2"
+     }
+    ]
+   },
+   "range": {
+    "min": "-1",
+    "why": "販売数は 0 以上なので、減っても −100% より下にはならない"
+   }
   },
   {
    "id": "stats2:ch06-change-2-3",
    "meaning": "2週目から3週目への販売数の増減率",
-   "source": { "where": "教科書 第6章 6.4", "what": "同上" },
-   "expr": { "call": "C-RELATIVE-CHANGE", "args": [{ "data": "week2" }, { "data": "week3" }] }
+   "source": {
+    "where": "教科書 第6章 6.4",
+    "what": "同上"
+   },
+   "expr": {
+    "call": "C-RELATIVE-CHANGE",
+    "args": [
+     {
+      "data": "week2"
+     },
+     {
+      "data": "week3"
+     }
+    ]
+   },
+   "range": {
+    "min": "-1",
+    "why": "販売数は 0 以上なので、減っても −100% より下にはならない"
+   }
   },
   {
    "id": "stats2:ch06-change-1-3",
    "meaning": "1週目から3週目への販売数の増減率（全体の増減率）",
-   "source": { "where": "教科書 第6章 6.4", "what": "全体の倍率は 2 つの倍率の積" },
-   "expr": { "call": "C-RELATIVE-CHANGE", "args": [{ "data": "week1" }, { "data": "week3" }] },
+   "source": {
+    "where": "教科書 第6章 6.4",
+    "what": "全体の倍率は 2 つの倍率の積"
+   },
+   "expr": {
+    "call": "C-RELATIVE-CHANGE",
+    "args": [
+     {
+      "data": "week1"
+     },
+     {
+      "data": "week3"
+     }
+    ]
+   },
    "identities": [
     {
      "why": "全体の倍率は、2 つの倍率の積（(1＋r₁)(1＋r₂)−1）",
-     "equals": { "call": "C-CHAIN-RATE-2", "args": [{ "def": "stats2:ch06-change-1-2" }, { "def": "stats2:ch06-change-2-3" }] }
+     "equals": {
+      "call": "C-CHAIN-RATE-2",
+      "args": [
+       {
+        "def": "stats2:ch06-change-1-2"
+       },
+       {
+        "def": "stats2:ch06-change-2-3"
+       }
+      ]
+     }
     }
-   ]
+   ],
+   "range": {
+    "min": "-1",
+    "why": "販売数は 0 以上なので、減っても −100% より下にはならない"
+   }
   },
   {
    "id": "stats2:ch06-naive-sum",
    "meaning": "2 つの増減率を足した値（基準の違う率を足す、誤った考え方の例）",
-   "source": { "where": "教科書 第6章 6.4", "what": "「25%増えて10%減ったから15%増」と考えたくなる" },
-   "expr": { "call": "P-ADD", "args": [{ "def": "stats2:ch06-change-1-2" }, { "def": "stats2:ch06-change-2-3" }] }
+   "source": {
+    "where": "教科書 第6章 6.4",
+    "what": "「25%増えて10%減ったから15%増」と考えたくなる"
+   },
+   "expr": {
+    "call": "P-ADD",
+    "args": [
+     {
+      "def": "stats2:ch06-change-1-2"
+     },
+     {
+      "def": "stats2:ch06-change-2-3"
+     }
+    ]
+   }
   },
   {
    "id": "stats2:ch06-naive-gap",
    "meaning": "足した値と全体の増減率の差（ポイント）",
-   "source": { "where": "教科書 第6章 6.4", "what": "15%とは2.5ポイント違う" },
-   "expr": { "call": "P-SUB", "args": [{ "def": "stats2:ch06-naive-sum" }, { "def": "stats2:ch06-change-1-3" }] },
+   "source": {
+    "where": "教科書 第6章 6.4",
+    "what": "15%とは2.5ポイント違う"
+   },
+   "expr": {
+    "call": "P-SUB",
+    "args": [
+     {
+      "def": "stats2:ch06-naive-sum"
+     },
+     {
+      "def": "stats2:ch06-change-1-3"
+     }
+    ]
+   },
    "identities": [
     {
      "why": "差は r₁r₂ の符号を変えたもの（(r₁＋r₂) − ((1＋r₁)(1＋r₂)−1) ＝ −r₁r₂）",
-     "equals": { "call": "P-NEG", "args": [{ "call": "P-MUL", "args": [{ "def": "stats2:ch06-change-1-2" }, { "def": "stats2:ch06-change-2-3" }] }] }
+     "equals": {
+      "call": "P-NEG",
+      "args": [
+       {
+        "call": "P-MUL",
+        "args": [
+         {
+          "def": "stats2:ch06-change-1-2"
+         },
+         {
+          "def": "stats2:ch06-change-2-3"
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   }

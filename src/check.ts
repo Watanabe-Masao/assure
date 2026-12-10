@@ -12,6 +12,8 @@ type Def = {
   expr: Expr;
   identities?: { why: string; equals: Expr }[];
   examples?: { data: Record<string, string>; answer: string; source: string }[];
+  /** 値域：意味から決まる、取りうる値の範囲（例：増減率は −1 以上、割合は 0 以上 1 以下）。端は含む。open で含まない端を書く */
+  range?: { min?: string; max?: string; open?: ("min" | "max")[]; why: string };
 };
 type Raw = Record<string, string | string[]>;
 
@@ -30,6 +32,8 @@ export type Report = {
   findings: Finding[];
   identities: { def: string; why: string; ok: boolean; detail?: string }[];
   examples: { def: string; source: string; ok: boolean; detail?: string }[];
+  /** 値域：ページの元のデータと、出どころの例のデータの両方で当てる */
+  ranges: { def: string; on: string; ok: boolean; detail?: string }[];
   /** 印の無い数（id も元のデータも付いていない数）。文の中の位置の手掛かり付き */
   unmarked: { text: string; around: string }[];
 };
@@ -85,9 +89,35 @@ export function check(page: string, book: { definitions: Def[] }, raw: Raw): Rep
   const defs = book.definitions;
   const ev = evaluator(defs, raw);
   const findings: Finding[] = [];
-  const spanRx = /<span data-(def|data)="([^"]+)"(?: data-fmt="([^"]+)")?(?: data-refused="([^"]*)")?>([^<]*)<\/span>/g;
-  for (const m of page.matchAll(spanRx)) {
-    const [, kind, id, fmt, refused, text] = m as unknown as [string, "def" | "data", string, string | undefined, string | undefined, string];
+  // 印：本文の span と、図（SVG）の text・tspan。属性の順は問わない
+  const markRx = /<(span|text|tspan)\b([^>]*\bdata-(?:def|data)="[^"]*"[^>]*)>([^<]*)<\/\1>/g;
+  const attr = (a: string, k: string) => new RegExp(`\\b${k}="([^"]*)"`).exec(a)?.[1];
+  const inRange = (d: Def, v: Datum): string | undefined => {
+    const r = d.range;
+    if (!r) return undefined;
+    if (Array.isArray(v)) return "値域は数に書く（並びには書けない）";
+    const x = v as core.Value;
+    const num = (s: string) => core.exact(core.q(s));
+    const cmp = (a: core.Value, b: core.Value) => {
+      const lt = call("P-LT", [a, b]), eq = call("P-EQ", [a, b]);
+      if (!lt.ok || !eq.ok) throw new Error("値域を比べられない");
+      return same(lt.value, num("1")) ? -1 : same(eq.value, num("1")) ? 0 : 1;
+    };
+    const open = r.open ?? [];
+    if (r.min !== undefined) {
+      const c = cmp(x, num(r.min));
+      if (c < 0 || (c === 0 && open.includes("min"))) return `${show(x)} が下の端 ${r.min} より小さい（${r.why}）`;
+    }
+    if (r.max !== undefined) {
+      const c = cmp(x, num(r.max));
+      if (c > 0 || (c === 0 && open.includes("max"))) return `${show(x)} が上の端 ${r.max} より大きい（${r.why}）`;
+    }
+    return undefined;
+  };
+  for (const m of page.matchAll(markRx)) {
+    const a = m[2]!, text = m[3]!;
+    const kind: "def" | "data" = attr(a, "data-def") !== undefined ? "def" : "data";
+    const id = attr(a, `data-${kind}`)!, fmt = attr(a, "data-fmt"), refused = attr(a, "data-refused");
     if (kind === "data") {
       const v = raw[id];
       const ok = refused === undefined && typeof v === "string" && v === text;
@@ -97,23 +127,56 @@ export function check(page: string, book: { definitions: Def[] }, raw: Raw): Rep
     const d = defs.find((x) => x.id === id);
     try {
       if (!d) throw new Error(`定義 ${id} が無い`);
-      const want = format(ev(d.expr), fmt!);
-      const ok = refused === undefined && want === text;
+      const value = ev(d.expr);
+      const want = format(value, fmt!);
+      const outside = inRange(d, value);
+      const ok = refused === undefined && want === text && outside === undefined;
       const exOk = (d.examples ?? []).length > 0 && (d.examples ?? []).every((x) => format(evaluator(defs, x.data)(d.expr), "num:12") === format(core.exact(core.q(x.answer)), "num:12"));
-      findings.push({ kind, id, fmt, page: text, expected: want, ok, level: ok ? (exOk ? 3 : 2) : 1, ...(ok ? {} : { why: refused ?? "ページの文字が定義どおりでない" }) });
+      findings.push({ kind, id, fmt, page: text, expected: want, ok, level: ok ? (exOk ? 3 : 2) : 1, ...(ok ? {} : { why: refused ?? outside ?? "ページの文字が定義どおりでない" }) });
     } catch (e) {
       findings.push({ kind, id, fmt, page: text, ok: false, level: 0, why: e instanceof Error ? e.message : String(e) });
     }
   }
   const identities: Report["identities"] = [];
   const examples: Report["examples"] = [];
+  const ranges: Report["ranges"] = [];
+  // 恒等式と値域は、ページの元のデータだけでなく、出どころの例のデータでも当てる（1 組のデータで偶然合うのを避ける）
+  const dataSets: { on: string; raw: Raw }[] = [
+    { on: "ページの元のデータ", raw },
+    ...defs.flatMap((d) => (d.examples ?? []).map((x) => ({ on: `出どころの例（${d.id}・${x.source}）`, raw: { ...raw, ...x.data } }))),
+  ];
+  const fails = (e: unknown) => (e instanceof Error ? e.message : String(e));
   for (const d of defs) {
     for (const idn of d.identities ?? []) {
-      try {
-        const a = ev(d.expr), b = ev(idn.equals);
-        identities.push({ def: d.id, why: idn.why, ok: same(a, b), ...(same(a, b) ? {} : { detail: `${show(a)} ／ ${show(b)}` }) });
-      } catch (e) {
-        identities.push({ def: d.id, why: idn.why, ok: false, detail: e instanceof Error ? e.message : String(e) });
+      for (const ds of dataSets) {
+        let a: Datum, b: Datum;
+        try {
+          a = evaluator(defs, ds.raw)(d.expr);
+        } catch {
+          continue; // このデータでは定義が決まらない（その組には当てない）
+        }
+        try {
+          b = evaluator(defs, ds.raw)(idn.equals);
+          identities.push({ def: d.id, why: `${idn.why}（${ds.on}）`, ok: same(a, b), ...(same(a, b) ? {} : { detail: `${show(a)} ／ ${show(b)}` }) });
+        } catch (e) {
+          identities.push({ def: d.id, why: `${idn.why}（${ds.on}）`, ok: false, detail: fails(e) });
+        }
+      }
+    }
+    if (d.range) {
+      for (const ds of dataSets) {
+        let v: Datum;
+        try {
+          v = evaluator(defs, ds.raw)(d.expr);
+        } catch {
+          continue;
+        }
+        try {
+          const out = inRange(d, v);
+          ranges.push({ def: d.id, on: ds.on, ok: out === undefined, ...(out ? { detail: out } : {}) });
+        } catch (e) {
+          ranges.push({ def: d.id, on: ds.on, ok: false, detail: fails(e) });
+        }
       }
     }
     for (const x of d.examples ?? []) {
@@ -126,11 +189,11 @@ export function check(page: string, book: { definitions: Def[] }, raw: Raw): Rep
       }
     }
   }
-  // 印の無い数：span を消した残りの文から、数字の並びを拾う（見出しの記号・表の区切りは数でない）
-  const rest = page.replace(spanRx, "□");
+  // 印の無い数：印を消し、ほかのタグ（図の座標・大きさなどの属性）も消した残りの文から、数字の並びを拾う
+  const rest = page.replace(markRx, "□").replace(/<[^>]*>/g, " ");
   const unmarked = [...rest.matchAll(/[0-9０-９]+(?:\.[0-9]+)?/g)].map((m) => ({
     text: m[0],
     around: rest.slice(Math.max(0, m.index! - 12), m.index! + m[0].length + 12).replace(/\s+/g, " "),
   }));
-  return { findings, identities, examples, unmarked };
+  return { findings, identities, examples, ranges, unmarked };
 }
