@@ -13,7 +13,7 @@ import book from "../consumers/stats2/definitions.json";
 import data from "../consumers/stats2/data.json";
 import limits from "../consumers/stats2/limits.json";
 import { render } from "../consumers/stats2/render";
-import { bind, type Book } from "../src/bind";
+import { bind, showAligned, type Book } from "../src/bind";
 import { check } from "../src/check";
 
 const SRC = readFileSync(join(__dirname, "..", "consumers", "stats2", "pages", "CH-06-s-chain.src.md"), "utf8");
@@ -67,5 +67,16 @@ describe("照合は、誤りを見つける", () => {
     const r = check(p, wrong, D);
     expect(r.findings.filter((f) => !f.ok)).toEqual([]); // 共有する物の誤りは、両方が同じ誤りを出す
     expect(r.identities.some((x) => !x.ok)).toBe(true);
+  });
+});
+
+// 並べた数の桁をそろえる（showAligned）。返した書式をページの印に書けば、照合はその桁で確かめる。
+describe("並べた数の桁をそろえる", () => {
+  it("2 つの増減率を同じ桁で見せ、照合もその桁で一致する", () => {
+    const r = showAligned(B, [{ id: "stats2:ch06-change-1-3", data: D }, { id: "stats2:ch06-change-1-2", data: D }], "pct", 3);
+    expect(r).toEqual({ ok: true, fmt: "pct:1", texts: ["12.5", "25.0"] });
+    if (!r.ok) return;
+    const p = `<span data-def="stats2:ch06-change-1-3" data-fmt="${r.fmt}">${r.texts[0]}</span>・<span data-def="stats2:ch06-change-1-2" data-fmt="${r.fmt}">${r.texts[1]}</span>`;
+    expect(check(p, book as never, D).findings.every((f) => f.ok)).toBe(true);
   });
 });

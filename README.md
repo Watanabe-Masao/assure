@@ -3,6 +3,7 @@
 アプリと [Tally](https://github.com/Watanabe-Masao/tally) の中間の層。アプリが持つ契約書を読み、意味と Tally の複合関数を結び付け、その結び付きを保証してアプリに計算を渡す。アプリは Tally に直接触れない。設計の段の途中。
 
 - 設計と全体の図：[docs/design.md](docs/design.md)
+- アプリから使う：[docs/using.md](docs/using.md)（束 `dist/assure-bind.mjs`、定義の本、呼び方、9 つのモードの ID）
 - 今のリポジトリの中身は、0 から考え直す前の形（Tally を外から確かめる道具）。違いは docs/design.md の「今の実装との違い」。
 
 ## 今の中身
