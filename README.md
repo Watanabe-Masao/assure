@@ -1,10 +1,11 @@
 # Assure
 
-[Tally](https://github.com/Watanabe-Masao/tally) の外から、Tally が公開した束（`vendor/`）が約束どおりに計算するかを確かめる。設計の段の途中。
+アプリと [Tally](https://github.com/Watanabe-Masao/tally) の中間の層。アプリが持つ契約書を読み、意味と Tally の複合関数を結び付け、その結び付きを保証してアプリに計算を渡す。アプリは Tally に直接触れない。設計の段の途中。
 
-- Tally は Assure を知らない。Assure は Tally の元（src）を読まず、使う側と同じ束を、版と sha256（`tally.lock.json`）で固定して確かめる。
-- 答えの見本（`test/fixtures/reference.json`）は、Tally と別の作り方（Python の標準ライブラリの Fraction・Decimal）で `scripts/oracle.py` が作る。期待値と実際値が同じ誤りを共有しないため。
-- 設計と決まりの正本は Tally の [docs/design.md](https://github.com/Watanabe-Masao/tally/blob/main/docs/design.md)。
+- 設計と全体の図：[docs/design.md](docs/design.md)
+- 今のリポジトリの中身は、0 から考え直す前の形（Tally を外から確かめる道具）。違いは docs/design.md の「今の実装との違い」。
+
+## 今の中身
 
 | 確かめ | 中身 |
 | --- | --- |
