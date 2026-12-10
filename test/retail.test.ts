@@ -1,7 +1,7 @@
 // 小売の計数の契約（2 つ目の使う側の実例。consumers/retail/contracts.json）を、Tally のつないだ契約の評価で確かめる（2026-12-10）。
 // 確かめる対象：統計以外の量（粗利率・売変率・値入率・在庫法・推定法）でも、同じ仕組み（契約の木・場合分け・つなぎ・記号の範囲）で正しく計算できること。
-// 想定する故障：つなぎの値の取り違え／「分母が 0 なら 0」の場合分けの誤り／値域（売変率 0 以上 1 未満・値入率 0 以上 1 以下）を外れても止まらない／
-//   契約の木が定義書と違う（分母の取り違えなど）。
+// 想定する故障：つなぎの値の取り違え／「分母が 0 なら 0」の場合分けの誤り／ふつうでない状態（売価が原価より下・全部廃棄）で止まる、または知らせない／
+//   契約の木が定義と違う（分母の取り違え・率を通した戻し方など）／書いた状態をどのデータも作っていない。
 // 見つけ方：
 //   1. 決まったデータの組で、Tally の答えを scripts/retail.py の答え（定義書の式を Fraction に書き写したもの。契約の木を読まない）とちょうど比べる
 //   2. 登録簿の不変条件（売上率＋売変率＝1・原価率＋値入率＝1・粗利＝売上×粗利率）を、乱数のデータ（種は固定）で確かめる
@@ -63,17 +63,38 @@ describe("小売の計数の契約", () => {
     expect(m, m.join("\n")).toEqual([]);
   });
 
-  it("止めるときは、値域を外れた量の契約の名前と理由が付く", () => {
+  it("ふつうでない状態は止めずに値を出し、目安を外れたことを知らせる", () => {
     const red = src.datasets.find((d) => d.name === "粗利が赤字")!.data;
-    expect(() => contract.evaluateAll(SPEC, closure(items, "R-EST-COST"), red)).toThrow(/^R-EST-COST：記号 mkp の値が範囲の外/);
-    const only = src.datasets.find((d) => d.name === "売上が 0 で売変だけある")!.data;
-    expect(() => contract.evaluateAll(SPEC, closure(items, "R-EST-GROSS"), only)).toThrow(/^R-EST-GROSS：記号 dsc の値が範囲の外/);
+    const mkp = contract.evaluateAll(SPEC, closure(items, "R-MKP"), red).at(-1)!;
+    expect(mkp.notices.map((n) => n.text)).toEqual(["結果の値が目安「ふつうは 0 以上 1 以下（売価を原価より下に付ければ負になる）」を外れた"]);
+    const waste = src.datasets.find((d) => d.name.startsWith("全部を廃棄"))!.data;
+    const margin = contract.evaluateAll(SPEC, closure(items, "R-EST-MARGIN"), waste).at(-1)!;
+    expect(core.toFraction((margin.value as { value: core.Rational }).value)).toBe("-1000");
   });
 
   it("通った約束（via）に、場合分けで選ばれなかった割り算は入らない", () => {
     const zero = src.datasets.find((d) => d.name === "売上が 0（休業）")!.data;
     const r = contract.evaluateAll(SPEC, closure(items, "R-GPR"), zero).at(-1)!;
     expect(r.via).toEqual(["core.compareToRational"]);
+  });
+});
+
+// 書いた状態を、データで確かめる（言葉の定義と状態はセット。書くだけにしない）。
+// 状態がデータに現れているかは、ラベルでなく、ここで書いた判定（データから計算する）で見る：名札だけを付けた見本を通さないため。
+// 想定する故障：契約に書いた状態を、どのデータも作っていない（その状態の計算を一度も確かめていない）／確かめ方の無い状態を足す。
+describe("契約に書いた状態は、どれかのデータで起きている", () => {
+  const n = (d: Record<string, string>, k: string) => Number(d[k]);
+  const holds: Record<string, (d: Record<string, string>) => boolean> = {
+    "GPR-赤字": (d) => n(d, "粗利益") < 0,
+    売上0: (d) => n(d, "総売上") === 0,
+    売変0: (d) => n(d, "売変額") === 0,
+    全部廃棄: (d) => n(d, "総売上") === 0 && n(d, "売変額") > 0,
+    売価が原価より下: (d) => n(d, "仕入売価") < n(d, "仕入原価"),
+  };
+  const states = [...new Set(items.flatMap((it) => [...(it.contract.states ?? []), ...it.contract.symbols.flatMap((s) => s.states ?? [])]).map((s) => s.id))];
+  it.each(states)("%s", (id) => {
+    expect(holds[id], `状態 ${id} の確かめ方（判定）が test/retail.test.ts に無い`).toBeDefined();
+    expect(src.datasets.filter((ds) => holds[id]!(ds.data)).map((ds) => ds.name).length, `状態 ${id} を作るデータが無い`).toBeGreaterThan(0);
   });
 });
 
@@ -121,6 +142,7 @@ describe("突き合わせは、誤った契約の木を見つける", () => {
     ["売変率の分母を売上だけにする", swap("R-DSC", { op: "div", args: [S("discount"), S("sales")] })],
     ["粗利率の「分母 0 なら 0」を外す", swap("R-GPR", { op: "div", args: [S("gp"), S("sales")] })],
     ["売上原価の期首と期末を取り違える", swap("R-INV-COGS", { op: "sub", args: [{ op: "add", args: [S("close"), S("purchase")] }, S("open")] })],
+    ["粗売上を率で戻す（全部廃棄の日に 0 ÷ 0 になる）", swap("R-EST-GROSS", { op: "div", args: [S("core"), { op: "sub", args: [{ num: "1" }, { op: "div", args: [S("discount"), { op: "add", args: [S("core"), S("discount")] }] }] }] })],
     ["推定原価の原価算入費を引く", swap("R-EST-COST", { op: "sub", args: [{ op: "mul", args: [S("gross"), { op: "sub", args: [{ num: "1" }, S("mkp")] }] }, S("inclusion")] })],
   ])("%s", (_n, broken) => {
     expect(mismatches(broken).length).toBeGreaterThan(0);

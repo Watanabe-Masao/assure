@@ -1,12 +1,22 @@
 {
- "note": "小売の計数の契約（2 つ目の使う側の実例）。定義は Test4 の定義書（citations）から写した。意味の正本は使う側（Test4）。ここは Tally の仕組みが統計以外でも動くかを確かめる見本",
+ "note": "小売の計数の契約（2 つ目の使う側の実例）。定義は Test4 の定義書と渡辺さんの説明（citations）から写した。意味の正本は使う側（Test4）。ここは Tally の仕組みが統計以外でも動くかを確かめる見本",
  "contracts": [
   {
    "contract": {
     "id": "R-GPR",
     "version": 1,
     "kind": "calc",
-    "name": "粗利率（粗利 ÷ 売上。売上が 0 なら 0）",
+    "meaning": "粗利率：粗利益 ÷ 総売上（総売上が 0 なら 0 と定める）",
+    "states": [
+     {
+      "id": "GPR-赤字",
+      "text": "粗利益が負（赤字）の月は負になる"
+     },
+     {
+      "id": "売上0",
+      "text": "総売上が 0 の日（休業など）は 0 と定める"
+     }
+    ],
     "tree": {
      "cases": [
       {
@@ -45,10 +55,16 @@
      },
      {
       "key": "sales",
-      "meaning": "売上（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "総売上（円）",
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      }
     ],
     "citations": [
@@ -74,7 +90,27 @@
     "id": "R-DSC",
     "version": 1,
     "kind": "calc",
-    "name": "売変率（売変額 ÷（売上＋売変額）。分母が 0 なら 0）",
+    "meaning": "売変率：売変額 ÷（総売上 ＋ 売変額）。見せるための率で、ほかの契約の計算には使わない（分母が 0 なら 0 と定める）",
+    "states": [
+     {
+      "id": "売変0",
+      "text": "売変が無い日は 0"
+     },
+     {
+      "id": "全部廃棄",
+      "text": "売れずに全部を廃棄した日（売上 0・売変あり）は 1"
+     }
+    ],
+    "conditions": [
+     {
+      "kind": "guide",
+      "text": "売上と売変が 0 以上なら 0 以上 1 以下",
+      "range": {
+       "min": "0",
+       "max": "1"
+      }
+     }
+    ],
     "tree": {
      "cases": [
       {
@@ -125,17 +161,48 @@
     "symbols": [
      {
       "key": "sales",
-      "meaning": "売上（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "総売上（円）",
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      },
      {
       "key": "discount",
       "meaning": "売変額（71〜74 の合計。円）",
-      "domain": {
-       "min": "0"
-      }
+      "belongsTo": "コアの部門だけ。花・産直は売上納品（売上に対して仕入が発生する）なので値引による損失が無く、売変になっても売上に還元されている",
+      "parts": [
+       {
+        "code": "71",
+        "meaning": "レジで発生した値引"
+       },
+       {
+        "code": "72",
+        "meaning": "帳簿上で計上した値引（本来は値入率が下がるだけだが、値入率は変えずに売変として扱う）"
+       },
+       {
+        "code": "73",
+        "meaning": "廃棄"
+       },
+       {
+        "code": "74",
+        "meaning": "試食"
+       }
+      ],
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      }
     ],
     "citations": [
@@ -146,6 +213,10 @@
      {
       "source": "Watanabe-Masao/Test4 references/01-foundation/discount-definition.md",
       "locator": "5. 導出"
+     },
+     {
+      "source": "渡辺さん（2026-12-10 の会話）",
+      "locator": "売変の種類・花と産直・廃棄"
      }
     ]
    },
@@ -165,7 +236,23 @@
     "id": "R-MKP",
     "version": 1,
     "kind": "calc",
-    "name": "値入率（（売価 − 原価）÷ 売価。売価が 0 なら 0）",
+    "meaning": "値入率：（売価 − 原価）÷ 売価（売価が 0 なら 0 と定める）",
+    "states": [
+     {
+      "id": "売価が原価より下",
+      "text": "売価を原価より下に付けた（意図的な安売り）ときは負になる"
+     }
+    ],
+    "conditions": [
+     {
+      "kind": "guide",
+      "text": "ふつうは 0 以上 1 以下（売価を原価より下に付ければ負になる）",
+      "range": {
+       "min": "0",
+       "max": "1"
+      }
+     }
+    ],
     "tree": {
      "cases": [
       {
@@ -208,23 +295,39 @@
     "symbols": [
      {
       "key": "price",
-      "meaning": "売価（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "仕入の売価（円）。店が決める",
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      },
      {
       "key": "cost",
-      "meaning": "原価（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "仕入の原価（円）",
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      }
     ],
     "citations": [
      {
       "source": "Watanabe-Masao/Test4 references/01-foundation/domain-ratio-primitives.md",
       "locator": "意味的分類（Semantic Taxonomy）のカテゴリ一覧"
+     },
+     {
+      "source": "渡辺さん（2026-12-10 の会話）",
+      "locator": "売変の種類・花と産直・廃棄"
      }
     ]
    },
@@ -244,7 +347,7 @@
     "id": "R-INV-COGS",
     "version": 1,
     "kind": "calc",
-    "name": "売上原価（在庫法：期首在庫 ＋ 総仕入原価 − 期末在庫）",
+    "meaning": "売上原価（在庫法）：期首在庫 ＋ 総仕入原価 − 期末在庫",
     "tree": {
      "op": "sub",
      "args": [
@@ -267,24 +370,15 @@
     "symbols": [
      {
       "key": "open",
-      "meaning": "期首在庫（原価。円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "期首在庫（原価。円）"
      },
      {
       "key": "purchase",
-      "meaning": "総仕入原価（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "総仕入原価（円）"
      },
      {
       "key": "close",
-      "meaning": "期末在庫（原価。円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "期末在庫（原価。円）"
      }
     ],
     "citations": [
@@ -314,7 +408,7 @@
     "id": "R-INV-GP",
     "version": 1,
     "kind": "calc",
-    "name": "粗利益（在庫法：総売上 − 売上原価）",
+    "meaning": "粗利益（在庫法）：総売上 − 売上原価",
     "tree": {
      "op": "sub",
      "args": [
@@ -330,9 +424,15 @@
      {
       "key": "sales",
       "meaning": "総売上（円）",
-      "domain": {
-       "min": "0"
-      }
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      },
      {
       "key": "cogs",
@@ -362,7 +462,7 @@
     "id": "R-INV-GPR-AFTER",
     "version": 1,
     "kind": "calc",
-    "name": "原価算入費後粗利率（在庫法：（粗利益 − 原価算入費）÷ 総売上。総売上が 0 なら 0）",
+    "meaning": "原価算入費後粗利率（在庫法）：（粗利益 − 原価算入費）÷ 総売上（総売上が 0 なら 0 と定める）",
     "tree": {
      "cases": [
       {
@@ -409,17 +509,20 @@
      },
      {
       "key": "inclusion",
-      "meaning": "原価算入費（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "原価算入費（円）"
      },
      {
       "key": "sales",
       "meaning": "総売上（円）",
-      "domain": {
-       "min": "0"
-      }
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      }
     ],
     "citations": [
@@ -453,7 +556,7 @@
     "id": "R-CORE",
     "version": 1,
     "kind": "calc",
-    "name": "コア売上（総売上 − 花売価 − 産直売価）",
+    "meaning": "コア売上：総売上 − 花売価 − 産直売価",
     "tree": {
      "op": "sub",
      "args": [
@@ -476,30 +579,27 @@
     "symbols": [
      {
       "key": "total",
-      "meaning": "総売上（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "総売上（円）"
      },
      {
       "key": "flower",
-      "meaning": "花売価（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "花の売上（売価。円）",
+      "belongsTo": "売上納品（売上に対して仕入が発生する）"
      },
      {
       "key": "direct",
-      "meaning": "産直売価（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "産直の売上（売価。円）",
+      "belongsTo": "売上納品（売上に対して仕入が発生する）"
      }
     ],
     "citations": [
      {
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式"
+     },
+     {
+      "source": "渡辺さん（2026-12-10 の会話）",
+      "locator": "売変の種類・花と産直・廃棄"
      }
     ]
    },
@@ -523,48 +623,70 @@
     "id": "R-EST-GROSS",
     "version": 1,
     "kind": "calc",
-    "name": "粗売上（推定法：コア売上 ÷（1 − 売変率））",
+    "meaning": "粗売上（推定法）：コア売上 ＋ 売変額。値引する前の売価で売れていたらの売上。売変はコアにしか付かないので、額のまま足す（率を通さない）",
+    "states": [
+     {
+      "id": "全部廃棄",
+      "text": "売れずに全部を廃棄した日は、廃棄した品の売価の合計"
+     }
+    ],
     "tree": {
-     "op": "div",
+     "op": "add",
      "args": [
       {
        "sym": "core"
       },
       {
-       "op": "sub",
-       "args": [
-        {
-         "num": "1"
-        },
-        {
-         "sym": "dsc"
-        }
-       ]
+       "sym": "discount"
       }
      ]
     },
     "symbols": [
      {
       "key": "core",
-      "meaning": "コア売上（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "コア売上（円）"
      },
      {
-      "key": "dsc",
-      "meaning": "売変率",
-      "domain": {
-       "min": "0",
-       "max": "1",
-       "maxOpen": true
-      }
+      "key": "discount",
+      "meaning": "売変額（71〜74 の合計。円）",
+      "belongsTo": "コアの部門だけ。花・産直は売上納品（売上に対して仕入が発生する）なので値引による損失が無く、売変になっても売上に還元されている",
+      "parts": [
+       {
+        "code": "71",
+        "meaning": "レジで発生した値引"
+       },
+       {
+        "code": "72",
+        "meaning": "帳簿上で計上した値引（本来は値入率が下がるだけだが、値入率は変えずに売変として扱う）"
+       },
+       {
+        "code": "73",
+        "meaning": "廃棄"
+       },
+       {
+        "code": "74",
+        "meaning": "試食"
+       }
+      ],
+      "conditions": [
+       {
+        "kind": "guide",
+        "text": "ふつうは 0 以上（返品の多い日などは外れることがある）",
+        "range": {
+         "min": "0"
+        }
+       }
+      ]
      }
     ],
     "citations": [
      {
       "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
       "locator": "3. 計算式"
+     },
+     {
+      "source": "渡辺さん（2026-12-10 の会話）",
+      "locator": "売変の種類・花と産直・廃棄"
      }
     ]
    },
@@ -573,9 +695,9 @@
      "from": "result",
      "contract": "R-CORE"
     },
-    "dsc": {
-     "from": "result",
-     "contract": "R-DSC"
+    "discount": {
+     "from": "data",
+     "ref": "売変額"
     }
    }
   },
@@ -584,7 +706,7 @@
     "id": "R-EST-COST",
     "version": 1,
     "kind": "calc",
-    "name": "推定原価（推定法：粗売上 ×（1 − 値入率）＋ 原価算入費）",
+    "meaning": "推定原価（推定法）：粗売上 ×（1 − 値入率）＋ 原価算入費",
     "tree": {
      "op": "add",
      "args": [
@@ -619,18 +741,11 @@
      },
      {
       "key": "mkp",
-      "meaning": "値入率",
-      "domain": {
-       "min": "0",
-       "max": "1"
-      }
+      "meaning": "値入率"
      },
      {
       "key": "inclusion",
-      "meaning": "原価算入費（円）",
-      "domain": {
-       "min": "0"
-      }
+      "meaning": "原価算入費（円）"
      }
     ],
     "citations": [
@@ -660,7 +775,13 @@
     "id": "R-EST-MARGIN",
     "version": 1,
     "kind": "calc",
-    "name": "推定マージン（推定法：コア売上 − 推定原価）",
+    "meaning": "推定マージン（推定法）：コア売上 − 推定原価",
+    "states": [
+     {
+      "id": "全部廃棄",
+      "text": "売れずに全部を廃棄した日は、廃棄した品の原価の分だけ負になる"
+     }
+    ],
     "tree": {
      "op": "sub",
      "args": [
@@ -705,7 +826,7 @@
     "id": "R-EST-RATE",
     "version": 1,
     "kind": "calc",
-    "name": "推定マージン率（推定法：推定マージン ÷ コア売上。コア売上が 0 なら 0）",
+    "meaning": "推定マージン率（推定法）：推定マージン ÷ コア売上（コア売上が 0 なら 0 と定める。その日の損失は推定マージンの額で見る）",
     "tree": {
      "cases": [
       {
@@ -836,7 +957,7 @@
    }
   },
   {
-   "name": "売上が 0 で売変だけある",
+   "name": "全部を廃棄（売上 0・売変あり）",
    "data": {
     "総売上": "0",
     "売変額": "1000",
