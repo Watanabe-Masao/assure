@@ -46,6 +46,14 @@ def answers(d: dict[str, str]) -> dict[str, str]:
 
     put("R-EST-GROSS", lambda: v["R-CORE"] + x["売変額"])
     put("R-EST-COST", lambda: v["R-EST-GROSS"] * (1 - v["R-MKP"]) + x["原価算入費"])
+    def ideal():   # 率の式（値入率 − 売変率）÷（1 − 売変率）。売変率はコアの粗売上に対する割合。分母が 0 なら 0
+        g = v["R-EST-GROSS"]
+        if g == 0:
+            return F(0)
+        d = x["売変額"] / g
+        return F(0) if d == 1 else (v["R-MKP"] - d) / (1 - d)
+
+    put("R-IDEAL-GPR", ideal)
     put("R-EST-MARGIN", lambda: v["R-CORE"] - v["R-EST-COST"])
     put("R-EST-RATE", lambda: ratio(v["R-EST-MARGIN"], v["R-CORE"]))
     return out

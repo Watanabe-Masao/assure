@@ -122,6 +122,20 @@ describe("登録簿の不変条件（乱数のデータ。種は固定）", () =
       { seed: 20261210, numRuns: 300 },
     );
   });
+  it("あるべき粗利率：額の式＝率の式（値入率 − 売変率）÷（1 − 売変率）（売変率はコアの粗売上に対する割合。全部廃棄でないとき）", () => {
+    fc.assert(
+      fc.property(yen, yen, yen, yen, (core0, dis, price, cost) => {
+        fc.pre(core0 !== "0" && price !== "0");
+        const data = { 総売上: core0, 花売価: "0", 産直売価: "0", 売変額: dis, 仕入売価: price, 仕入原価: cost };
+        const got = run("R-IDEAL-GPR", data);
+        const g = core.plus(core0, dis);
+        const d = core.over(dis, g);
+        const m = core.over(core.minus(price, cost), price);
+        return eq(got, core.over(core.minus(m, d), core.minus(one, d)));
+      }),
+      { seed: 20261210, numRuns: 300 },
+    );
+  });
   it("粗利＝売上×粗利率（売上が 0 でないとき）", () => {
     fc.assert(
       fc.property(yen, fc.integer({ min: -(10 ** 9), max: 10 ** 9 }).map(String), (s, g) => {
@@ -143,6 +157,7 @@ describe("突き合わせは、誤った契約の木を見つける", () => {
     ["粗利率の「分母 0 なら 0」を外す", swap("R-GPR", { op: "div", args: [S("gp"), S("sales")] })],
     ["売上原価の期首と期末を取り違える", swap("R-INV-COGS", { op: "sub", args: [{ op: "add", args: [S("close"), S("purchase")] }, S("open")] })],
     ["粗売上を率で戻す（全部廃棄の日に 0 ÷ 0 になる）", swap("R-EST-GROSS", { op: "div", args: [S("core"), { op: "sub", args: [{ num: "1" }, { op: "div", args: [S("discount"), { op: "add", args: [S("core"), S("discount")] }] }] }] })],
+    ["あるべき粗利率の分母を売変率にする", swap("R-IDEAL-GPR", { op: "div", args: [{ op: "sub", args: [S("mkp"), { op: "div", args: [S("discount"), S("gross")] }] }, { op: "div", args: [S("discount"), S("gross")] }] })],
     ["推定原価の原価算入費を引く", swap("R-EST-COST", { op: "sub", args: [{ op: "mul", args: [S("gross"), { op: "sub", args: [{ num: "1" }, S("mkp")] }] }, S("inclusion")] })],
   ])("%s", (_n, broken) => {
     expect(mismatches(broken).length).toBeGreaterThan(0);

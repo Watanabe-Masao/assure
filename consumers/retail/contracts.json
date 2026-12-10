@@ -889,6 +889,138 @@
      "contract": "R-CORE"
     }
    }
+  },
+  {
+   "contract": {
+    "id": "R-IDEAL-GPR",
+    "version": 1,
+    "kind": "calc",
+    "meaning": "あるべき粗利率：値入率どおりに仕入れ、売変だけを差し引いたときの粗利率。額で（粗売上 − 売変額 − 原価）÷（粗売上 − 売変額）、原価＝粗売上 ×（1 − 値入率）。率で書けば（値入率 − 売変率）÷（1 − 売変率）で、売変率はコアの粗売上に対する割合（総売上に対する売変率では成り立たない）。分母が 0 なら 0 と定める",
+    "states": [
+     {
+      "id": "全部廃棄",
+      "text": "売れずに全部を廃棄した日は分母が 0 で、率では表せない（0 と定める。損失は推定マージンの額で見る）"
+     }
+    ],
+    "tree": {
+     "cases": [
+      {
+       "if": {
+        "op": "eq",
+        "args": [
+         {
+          "op": "sub",
+          "args": [
+           {
+            "sym": "gross"
+           },
+           {
+            "sym": "discount"
+           }
+          ]
+         },
+         {
+          "num": "0"
+         }
+        ]
+       },
+       "then": {
+        "num": "0"
+       }
+      }
+     ],
+     "else": {
+      "op": "div",
+      "args": [
+       {
+        "op": "sub",
+        "args": [
+         {
+          "op": "sub",
+          "args": [
+           {
+            "sym": "gross"
+           },
+           {
+            "sym": "discount"
+           }
+          ]
+         },
+         {
+          "op": "mul",
+          "args": [
+           {
+            "sym": "gross"
+           },
+           {
+            "op": "sub",
+            "args": [
+             {
+              "num": "1"
+             },
+             {
+              "sym": "mkp"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "op": "sub",
+        "args": [
+         {
+          "sym": "gross"
+         },
+         {
+          "sym": "discount"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "symbols": [
+     {
+      "key": "gross",
+      "meaning": "粗売上（コア売上 ＋ 売変額。円）"
+     },
+     {
+      "key": "discount",
+      "meaning": "売変額（円）",
+      "belongsTo": "コアの部門だけ"
+     },
+     {
+      "key": "mkp",
+      "meaning": "値入率"
+     }
+    ],
+    "citations": [
+     {
+      "source": "渡辺さん（2026-12-10 の会話）",
+      "locator": "あるべき粗利率＝（値入率 − 売変率）÷（1 − 売変率）"
+     },
+     {
+      "source": "Watanabe-Masao/Test4 references/01-foundation/gross-profit-definition.md",
+      "locator": "3. 計算式（推定法）"
+     }
+    ]
+   },
+   "sources": {
+    "gross": {
+     "from": "result",
+     "contract": "R-EST-GROSS"
+    },
+    "discount": {
+     "from": "data",
+     "ref": "売変額"
+    },
+    "mkp": {
+     "from": "result",
+     "contract": "R-MKP"
+    }
+   }
   }
  ],
  "datasets": [
