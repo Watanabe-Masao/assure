@@ -1,7 +1,7 @@
 {
   "repo": "Watanabe-Masao/tally",
   "package": "tally-math",
-  "commit": "78aca6043e2dc21ac673d7dd427e6c90eafb2439",
+  "commit": "c91063b13c531b6b2d0fe6fda6b26c92f006bf26",
   "files": {
     "tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
     "tally-math.mjs": "2abc2f93cc605e7780faf269ab997fb747bcb33320cfdd3d605718a42b30f6c3",
