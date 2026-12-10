@@ -1,18 +1,31 @@
 {
   "repo": "Watanabe-Masao/tally",
-  "package": "tally-math",
-  "commit": "c91063b13c531b6b2d0fe6fda6b26c92f006bf26",
+  "packages": [
+    "tally",
+    "tally-math"
+  ],
+  "commit": "9f0832ee574a471e52fa959c5bd4b2c4d6f9066a",
   "files": {
-    "tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
-    "tally-math.mjs": "2abc2f93cc605e7780faf269ab997fb747bcb33320cfdd3d605718a42b30f6c3",
-    "types/core/index.d.ts": "f89a4f778a6fdaf0f411530eba2a12082ba5534d520f5f468e32332302ba0b33",
-    "types/core/rational.d.ts": "171c9a52c851d29a01bf5d80ab893aa7e424cf39802720cef59b4aec19846ca8",
-    "types/core/real.d.ts": "8bc55fd4679380218b4e692406f50becd977a1a2845d20256fdfe90eea5bbc55",
-    "types/core/round.d.ts": "989d513a90941afd79b968431c0a2f40b682ca09efd25284f31916aad1386c94",
-    "types/core/stats.d.ts": "4356905b09de951efa0d5158010ee4df8950bef7bfb8c3bc5943723edd03dac4",
-    "types/index.d.ts": "96e2ec7781162453e2a8bcce8e525113c59fa7d24e4c237b6c984489236c6d94",
-    "types/ops.d.ts": "0133b1582234cfed5b8a848fd3b84eff7f66d2df75bb8434325d05fbbcac076d",
-    "types/present/index.d.ts": "95c22bd77d4a28f5bf3d4fe56d552370d7ead7e7cc05b982aa6095ea2fb3e2a2",
-    "types/present/number.d.ts": "4528cd3d2105ec725829c7f682ea319cb425e68e0f32d189ef6a454410c75b06"
+    "tally-math/tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
+    "tally-math/tally-math.mjs": "90a9ec36a4a79e26653b4c951bb486725d6a1dc8279fe8e267d57163ef938ce5",
+    "tally-math/types/core/index.d.ts": "f89a4f778a6fdaf0f411530eba2a12082ba5534d520f5f468e32332302ba0b33",
+    "tally-math/types/core/rational.d.ts": "171c9a52c851d29a01bf5d80ab893aa7e424cf39802720cef59b4aec19846ca8",
+    "tally-math/types/core/real.d.ts": "8bc55fd4679380218b4e692406f50becd977a1a2845d20256fdfe90eea5bbc55",
+    "tally-math/types/core/round.d.ts": "989d513a90941afd79b968431c0a2f40b682ca09efd25284f31916aad1386c94",
+    "tally-math/types/core/stats.d.ts": "4356905b09de951efa0d5158010ee4df8950bef7bfb8c3bc5943723edd03dac4",
+    "tally-math/types/index.d.ts": "438e0c8dff2995cdf832d00fba6d44b223a64655dc698321358e129bc310ac30",
+    "tally-math/types/ops.d.ts": "ab3ff03e7522247813aa029dcd07d062d7c562d2c1c327056b0ef105b0177598",
+    "tally-math/types/present/index.d.ts": "95c22bd77d4a28f5bf3d4fe56d552370d7ead7e7cc05b982aa6095ea2fb3e2a2",
+    "tally-math/types/present/number.d.ts": "4528cd3d2105ec725829c7f682ea319cb425e68e0f32d189ef6a454410c75b06",
+    "tally-math/types/spec.d.ts": "3031a298e9345c61e235b0ea8dc9ab0dc87659cbcc4c8d0dfa61c4f86c7acf62",
+    "tally/tally.d.mts": "5607cacd4bedc0aa0fa26c9af57e53a35c195c60c1f6b163e72df94ab4221855",
+    "tally/tally.mjs": "e3762d7b2efd2c4de6cce24dcee1686c86ae02b675d95c2598460b7c486188db",
+    "tally/types/contract/index.d.ts": "dcbdecc9fb693059900ee7cebf1aa141bb7a704fbae1d5a02ba382791c3c7abe",
+    "tally/types/contract/types.d.ts": "adce99447761ccff63630a51984bf8a2e6915b1b38434ed6714bd5ca51fc7bad",
+    "tally/types/gate/index.d.ts": "07efa4f7fbd75a925e7882913826f179f85d7929cb29239ad1390cdce1688de1",
+    "tally/types/index.d.ts": "3e53a0a8adb5a2359d51d2a7054c0d7c249cd6104a69fefabea1776ce1d37178",
+    "tally/types/ledger/index.d.ts": "a0d36f2b09611abfd8efb46ee72591d8db59144beb0a784485a3657f95f14fb7",
+    "tally/types/promise/index.d.ts": "0c3439276b4c72d25ae30363bd766b41bcad25bf1ada75095cb545a9993404f5",
+    "tally/types/trace/index.d.ts": "b42bafaf9e0c8c71c9659e9ca7db97dd24724780a2cf319d6e2dfb9bbda0d90f"
   }
 }

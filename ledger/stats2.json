@@ -1,0 +1,3266 @@
+{
+ "note": "使う側の台帳の写し（scripts/ledger.py --import で取り込む。手で直さない）。出した数の式・書式・ページの文字と、使ったデータ",
+ "source": "Watanabe-Masao/stats2-course 1a5acd1 に 2026-12-10 の試し（台帳を作る build）を当てて作った台帳",
+ "rows": [
+  {
+   "kind": "list",
+   "expr": "[sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)]",
+   "spec": "",
+   "text": "1, 1, 2, 3, 6, 10, 7",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[sum(1 for x in sales20 if a <= x < a + 10) / len(sales20) / 10 for a in range(10, 60, 10)]",
+   "spec": ".3f",
+   "text": "0.020, 0.045, 0.025, 0.005, 0.005",
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "[sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)]",
+   "spec": "",
+   "text": "4, 9, 5, 1, 1",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[sum(1 for x in sales20 if a <= x < a + 20) for a in range(10, 70, 20)]",
+   "spec": "",
+   "text": "13, 6, 1",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)]",
+   "spec": "",
+   "text": "1, 3, 4, 5, 3, 2, 1, 0, 0, 1",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[sum(1 for x in sales20 if x // 10 == k) for k in range(1, 6)]",
+   "spec": "",
+   "text": "4, 9, 5, 1, 1",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 3]",
+   "spec": "sp",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 4]",
+   "spec": "sp",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 5]",
+   "spec": "sp",
+   "text": "2 8",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 6]",
+   "spec": "sp",
+   "text": "1 6 8",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 7]",
+   "spec": "sp",
+   "text": "1 3 5 7 8 9",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 8]",
+   "spec": "sp",
+   "text": "0 1 2 3 4 5 6 7 8 9",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(quiz30) if x // 10 == 9]",
+   "spec": "sp",
+   "text": "0 1 2 3 5 6 8",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(sales20) if x // 10 == 1]",
+   "spec": "sp",
+   "text": "2 5 8 9",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(sales20) if x // 10 == 2]",
+   "spec": "sp",
+   "text": "1 2 2 4 5 6 7 8 9",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(sales20) if x // 10 == 3]",
+   "spec": "sp",
+   "text": "0 1 3 5 8",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(sales20) if x // 10 == 4]",
+   "spec": "sp",
+   "text": "2",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[x % 10 for x in sorted(sales20) if x // 10 == 5]",
+   "spec": "sp",
+   "text": "5",
+   "n": 3
+  },
+  {
+   "kind": "list",
+   "expr": "[x - mean(buy10) for x in buy10]",
+   "spec": "",
+   "text": "−3, −3, −2, −2, −2, −1, −1, 0, 1, 13",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x - mean(q5) for x in q5]",
+   "spec": "",
+   "text": "−3, −1, −1, 1, 4",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x - mean(shopA) for x in shopA]",
+   "spec": "",
+   "text": "−2, 0, 2, −1, 1, 0, 0",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x - mean(shopB) for x in shopB]",
+   "spec": "",
+   "text": "−40, 40, −30, 30, 0, −20, 20",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "[x for x in sales20 if 25 <= x < 30]",
+   "spec": "",
+   "text": "25, 26, 27, 28, 29",
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "[x for x in sales20 if 30 <= x < 40]",
+   "spec": "",
+   "text": "30, 31, 33, 35, 38",
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "buy10",
+   "spec": "",
+   "text": "1, 1, 2, 2, 2, 3, 3, 4, 5, 17",
+   "n": 7
+  },
+  {
+   "kind": "list",
+   "expr": "buy10",
+   "spec": "c",
+   "text": "1,1,2,2,2,3,3,4,5,17",
+   "n": 7
+  },
+  {
+   "kind": "list",
+   "expr": "pair28",
+   "spec": "",
+   "text": "2, 8",
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "pair28",
+   "spec": "c",
+   "text": "2,8",
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "shopA",
+   "spec": "",
+   "text": "48, 50, 52, 49, 51, 50, 50",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "shopB",
+   "spec": "",
+   "text": "10, 90, 20, 80, 50, 30, 70",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(buy10)[:len(buy10)//2]",
+   "spec": "",
+   "text": "1, 1, 2, 2, 2",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(buy10)[len(buy10)//2:]",
+   "spec": "",
+   "text": "3, 3, 4, 5, 17",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(buy40)",
+   "spec": "",
+   "text": "0.6, 0.8, 0.9, 1.1, 1.2, 1.3, 1.4, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.2, 2.4, 2.6, 2.8, 3.1, 3.3, 3.6, 4.1, 4.3, 4.4, 4.6, 4.8, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.9, 6.1, 6.2, 6.4, 6.6, 6.8, 7.3, 7.7",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(five)[:-1]",
+   "spec": "",
+   "text": "1, 2, 3, 4",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(pack30)",
+   "spec": "",
+   "text": "495, 496, 497, 497, 498, 498, 498, 499, 499, 499, 499, 500, 500, 500, 500, 501, 501, 501, 501, 502, 502, 502, 502, 503, 503, 503, 504, 504, 505, 507",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(q5)",
+   "spec": "",
+   "text": "3, 5, 5, 7, 10",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(quiz30)",
+   "spec": "",
+   "text": "34, 47, 52, 58, 61, 66, 68, 71, 73, 75, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 98",
+   "n": 6
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(sales20)",
+   "spec": "",
+   "text": "12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55",
+   "n": 2
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(sales20)[-5:]",
+   "spec": "",
+   "text": "33, 35, 38, 42, 55",
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(sales20)[:-1] + [max(sales20) + 10]",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(shopA)",
+   "spec": "",
+   "text": "48, 49, 50, 50, 50, 51, 52",
+   "n": 4
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(shopA)[:len(shopA)//2]",
+   "spec": "",
+   "text": "48, 49, 50",
+   "n": 4
+  },
+  {
+   "kind": "list",
+   "expr": "sorted(shopA)[len(shopA)//2 + 1:]",
+   "spec": "",
+   "text": "50, 51, 52",
+   "n": 4
+  },
+  {
+   "kind": "list",
+   "expr": "twin",
+   "spec": "",
+   "text": "10, 10, 10, 90, 90, 90",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "(-5 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4]) / sum(sat_b)",
+   "spec": "",
+   "text": "2.6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 4.1 * sat_a[4]) / sum(sat_a)",
+   "spec": ".2f",
+   "text": "3.40",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "(1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) / sum(sat_a)",
+   "spec": "",
+   "text": "3.4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) / sum(sat_a)",
+   "spec": ".2f",
+   "text": "3.40",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 4.1 * sat_b[4]) / sum(sat_b)",
+   "spec": ".2f",
+   "text": "3.26",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4]) / sum(sat_b)",
+   "spec": "",
+   "text": "3.8",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4]) / sum(sat_b)",
+   "spec": ".2f",
+   "text": "3.80",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(1 + (len(buy10) - 1) * 0.75) % 1",
+   "spec": "",
+   "text": "0.75",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(100 * mode_a[1] / sum(mode_a) + 100 * mode_b[1] / sum(mode_b)) / 2",
+   "spec": "",
+   "text": "40",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(max(buy10) - mean(buy10)) ** 2",
+   "spec": "",
+   "text": "169",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "(median(sorted(sales20)[:len(sales20) // 2]) - 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))",
+   "spec": "",
+   "text": "5.75",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))",
+   "spec": "",
+   "text": "47.75",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))",
+   "spec": "",
+   "text": "10.5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(mode_a[1] + mode_b[1]) / (sum(mode_a) + sum(mode_b))",
+   "spec": ".2f",
+   "text": "0.36",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(pair28[0] * pair28[1]) ** 0.5",
+   "spec": "",
+   "text": "4",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "(pair28[0] * pair28[1]) ** 0.5",
+   "spec": ".1f",
+   "text": "4.0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(sat_a[3] + sat_a[4]) * 100 / sum(sat_a)",
+   "spec": "",
+   "text": "40",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "(sat_b[3] + sat_b[4]) * 100 / sum(sat_b)",
+   "spec": "",
+   "text": "70",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "(sorted(sales20)[:-5] + [max(sales20)] * 5)[len(sales20) // 2 + len(sales20) // 2 // 2 - 1]",
+   "spec": "",
+   "text": "31",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "(sorted(sales20)[:-5] + [max(sales20)] * 5)[len(sales20) // 2 + len(sales20) // 2 // 2]",
+   "spec": "",
+   "text": "55",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "(sum((x - mean(twin)) ** 2 for x in twin) / len(twin)) ** 0.5",
+   "spec": "",
+   "text": "40",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "(sum(buy10) - max(buy10) + buy10_small) / len(buy10)",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "(sum(sales20) - max(sales20) + sorted(sales20)[-2]) / len(sales20)",
+   "spec": "",
+   "text": "26.95",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "0.75 * (len(buy10) + 1)",
+   "spec": "",
+   "text": "8.25",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1 + (len(buy10) - 1) * 0.75",
+   "spec": "",
+   "text": "7.75",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1 + (len(buy10) - 1) * 0.9",
+   "spec": "",
+   "text": "9.1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1 + (len(buy10) - 1) * 0.95",
+   "spec": "",
+   "text": "9.55",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1 + math.log2(len(sales20))",
+   "spec": ".1f",
+   "text": "5.3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1 - sum(1 for x in sales20 if x < 30) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.35",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))",
+   "spec": "",
+   "text": "15.75",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "1/pair28[0] + 1/pair28[1]",
+   "spec": "",
+   "text": "0.625",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * (mode_a[1] + mode_b[1]) / (sum(mode_a) + sum(mode_b))",
+   "spec": ".0f",
+   "text": "36",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_a[1] / sum(mode_a)",
+   "spec": "",
+   "text": "50",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_a[1] / sum(mode_a)",
+   "spec": ".0f",
+   "text": "50",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_a[2] / sum(mode_a)",
+   "spec": ".0f",
+   "text": "20",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_b[0] / sum(mode_b)",
+   "spec": ".0f",
+   "text": "50",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_b[1] / sum(mode_b)",
+   "spec": "",
+   "text": "30",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_b[1] / sum(mode_b)",
+   "spec": ".0f",
+   "text": "30",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "100 * mode_b[2] / sum(mode_b)",
+   "spec": ".0f",
+   "text": "20",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "100 * sum(1 for x in sales20 if 10 <= x < 30) / len(sales20)",
+   "spec": "",
+   "text": "65",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "135 / sum(1 for x in sales20 if 20 <= x < 30)",
+   "spec": ".0f",
+   "text": "15",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "2 / (1/pair28[0] + 1/pair28[1])",
+   "spec": "",
+   "text": "3.2",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "2 / (2 / (1/pair28[0] + 1/pair28[1]))",
+   "spec": "",
+   "text": "0.625",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "20 + (0.5 - sum(1 for x in sales20 if 10 <= x < 20) / len(sales20)) / (sum(1 for x in sales20 if 20 <= x < 30) / len(sales20)) * 10",
+   "spec": ".1f",
+   "text": "26.7",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "3 * sum(1 for x in sales20 if 30 <= x < 60)",
+   "spec": "",
+   "text": "21",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "4 * sum(1 for x in quiz30 if 30 <= x < 70)",
+   "spec": "",
+   "text": "28",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "abs(twin[0] - mean(twin))",
+   "spec": "",
+   "text": "40",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "alloc3[0]",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "alloc3[0] - mean(alloc3)",
+   "spec": "",
+   "text": "−3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "alloc3[1]",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "alloc3[1] - mean(alloc3)",
+   "spec": "",
+   "text": "−1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "alloc3[2]",
+   "spec": "",
+   "text": "9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "alloc3[2] - mean(alloc3)",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "buy10.count(mode(buy10))",
+   "spec": "",
+   "text": "3",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "buy10_small - min(buy10)",
+   "spec": "",
+   "text": "6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "class_n[0]",
+   "spec": "",
+   "text": "20",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "class_n[1]",
+   "spec": "",
+   "text": "30",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "class_x[0]",
+   "spec": "",
+   "text": "60",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "class_x[1]",
+   "spec": "",
+   "text": "70",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "len(buy10)",
+   "spec": "",
+   "text": "10",
+   "n": 32
+  },
+  {
+   "kind": "val",
+   "expr": "len(buy10) + 1",
+   "spec": "",
+   "text": "11",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(buy10) - 1",
+   "spec": "",
+   "text": "9",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "len(buy10)//2",
+   "spec": "",
+   "text": "5",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "len(buy10)//2 + (len(buy10)//2 + 1)//2",
+   "spec": "",
+   "text": "8",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(buy10)//2 + 1",
+   "spec": "",
+   "text": "6",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "len(cv_h) - 1",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(five)",
+   "spec": "",
+   "text": "5",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "len(q5)",
+   "spec": "",
+   "text": "5",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "len(q5) - 1",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(q5) / (len(q5) - 1)",
+   "spec": "",
+   "text": "1.25",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20)",
+   "spec": "",
+   "text": "20",
+   "n": 16
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20) // 2",
+   "spec": "",
+   "text": "10",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20) // 2 + 1",
+   "spec": "",
+   "text": "11",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20) // 2 + len(sales20) // 2 // 2",
+   "spec": "",
+   "text": "15",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20) // 2 + len(sales20) // 2 // 2 + 1",
+   "spec": "",
+   "text": "16",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20) // 2 // 2",
+   "spec": "",
+   "text": "5",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "len(sales20) // 2 // 2 + 1",
+   "spec": "",
+   "text": "6",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "len(shopA)",
+   "spec": "",
+   "text": "7",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "len(shopA) - 1",
+   "spec": "",
+   "text": "6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(three)",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(three) * (mean(three) - median(three)) ** 2",
+   "spec": "",
+   "text": "12",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "len(wait10)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "math.ceil(0.9 * len(buy10))",
+   "spec": "",
+   "text": "9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "math.floor(1 + (len(buy10) - 1) * 0.75)",
+   "spec": "",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "math.floor(1 + (len(buy10) - 1) * 0.75) + 1",
+   "spec": "",
+   "text": "8",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "math.log2(len(sales20))",
+   "spec": ".1f",
+   "text": "4.3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(buy10)",
+   "spec": "",
+   "text": "17",
+   "n": 19
+  },
+  {
+   "kind": "val",
+   "expr": "max(buy10) - mean(buy10)",
+   "spec": "",
+   "text": "13",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "max(buy10) - min(buy10)",
+   "spec": "",
+   "text": "16",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "max(five)",
+   "spec": "",
+   "text": "9",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "max(mini5)",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(mini5) + 1",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(pair28)",
+   "spec": "",
+   "text": "8",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "max(q5)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(q5) - min(q5)",
+   "spec": "",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(sales20)",
+   "spec": "",
+   "text": "55",
+   "n": 14
+  },
+  {
+   "kind": "val",
+   "expr": "max(sales20) + 10",
+   "spec": "",
+   "text": "65",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(sales20) + 10 - min(sales20)",
+   "spec": "",
+   "text": "53",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "max(sales20) - min(sales20)",
+   "spec": "",
+   "text": "43",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "max(shopA)",
+   "spec": "",
+   "text": "52",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(shopA) - min(shopA)",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(shopB)",
+   "spec": "",
+   "text": "90",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "max(shopB) - min(shopB)",
+   "spec": "",
+   "text": "80",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(twin)",
+   "spec": "",
+   "text": "90",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "max(wait10)",
+   "spec": "",
+   "text": "32",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "max(x for x in sales20 if x <= (median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))))",
+   "spec": "",
+   "text": "42",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mean(alloc3)",
+   "spec": "",
+   "text": "5",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "mean(buy10)",
+   "spec": "",
+   "text": "4",
+   "n": 20
+  },
+  {
+   "kind": "val",
+   "expr": "mean(buy10)",
+   "spec": ".1f",
+   "text": "4.0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(buy40)",
+   "spec": ".2f",
+   "text": "3.76",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mean(class_x)",
+   "spec": "",
+   "text": "65",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(cv_h)",
+   "spec": "",
+   "text": "160",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mean(cv_w)",
+   "spec": "",
+   "text": "55",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mean(five)",
+   "spec": ".1f",
+   "text": "3.8",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mean(pair28)",
+   "spec": "",
+   "text": "5",
+   "n": 7
+  },
+  {
+   "kind": "val",
+   "expr": "mean(pair28) ** 2",
+   "spec": "",
+   "text": "25",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(q5)",
+   "spec": "",
+   "text": "6",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "mean(quiz30)",
+   "spec": ".2f",
+   "text": "77.97",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(sales20)",
+   "spec": "",
+   "text": "27.6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(sales20)",
+   "spec": ".2f",
+   "text": "27.60",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(shopA)",
+   "spec": "",
+   "text": "50",
+   "n": 9
+  },
+  {
+   "kind": "val",
+   "expr": "mean(shopA) ** 2",
+   "spec": "",
+   "text": "2500",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(shopB)",
+   "spec": "",
+   "text": "50",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "mean(sorted(buy10)[:-1] + [buy10_small])",
+   "spec": "",
+   "text": "3",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "mean(sorted(buy10)[:-1] + [buy10_top])",
+   "spec": "",
+   "text": "6.3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(sorted(five)[:-1] + [five_top])",
+   "spec": "",
+   "text": "20",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mean(three)",
+   "spec": "",
+   "text": "4",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "mean(twin)",
+   "spec": "",
+   "text": "50",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "mean(wait10)",
+   "spec": "",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mean(wgroup_x)",
+   "spec": "",
+   "text": "1500",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "median((sorted(sales20)[:-5] + [max(sales20)] * 5)[:len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2])",
+   "spec": "",
+   "text": "21.5",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:])",
+   "spec": "",
+   "text": "43",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:]) + 1.5 * (median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:]) - median((sorted(sales20)[:-5] + [max(sales20)] * 5)[:len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2]))",
+   "spec": "",
+   "text": "75.25",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:]) - median((sorted(sales20)[:-5] + [max(sales20)] * 5)[:len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2])",
+   "spec": "",
+   "text": "21.5",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median(buy10)",
+   "spec": "",
+   "text": "2.5",
+   "n": 16
+  },
+  {
+   "kind": "val",
+   "expr": "median(buy10) * len(buy10)",
+   "spec": "",
+   "text": "25",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(buy40)",
+   "spec": ".2f",
+   "text": "3.85",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "median(five)",
+   "spec": "",
+   "text": "3",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "median(four)",
+   "spec": "",
+   "text": "5.5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(q5)",
+   "spec": "",
+   "text": "5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(quiz30)",
+   "spec": "",
+   "text": "81.5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(sales20)",
+   "spec": "",
+   "text": "26.5",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "median(shopA)",
+   "spec": "",
+   "text": "50",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(buy10)[:-1] + [sorted(buy10)[len(buy10)//2 - 1]])",
+   "spec": "",
+   "text": "2",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(buy10)[:len(buy10)//2])",
+   "spec": "",
+   "text": "2",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))",
+   "spec": "",
+   "text": "−1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(buy10)[len(buy10)//2:])",
+   "spec": "",
+   "text": "4",
+   "n": 9
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))",
+   "spec": "",
+   "text": "7",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])",
+   "spec": "",
+   "text": "2",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(five)[:-1] + [five_top])",
+   "spec": "",
+   "text": "3",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(sales20)[:len(sales20) // 2])",
+   "spec": "",
+   "text": "21.5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(sales20)[:len(sorted(sales20)) // 2])",
+   "spec": "",
+   "text": "21.5",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(sales20)[len(sales20) // 2:])",
+   "spec": "",
+   "text": "32",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(sales20)[len(sorted(sales20)) // 2:])",
+   "spec": "",
+   "text": "32",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(sales20)[len(sorted(sales20)) // 2:]) + 1.5 * (median(sorted(sales20)[len(sorted(sales20)) // 2:]) - median(sorted(sales20)[:len(sorted(sales20)) // 2]))",
+   "spec": "",
+   "text": "47.75",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(shopA)[:len(shopA)//2])",
+   "spec": "",
+   "text": "49",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(shopA)[len(shopA)//2 + 1:])",
+   "spec": "",
+   "text": "51",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(shopB)[:len(shopB)//2])",
+   "spec": "",
+   "text": "20",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(shopB)[len(shopB)//2 + 1:])",
+   "spec": "",
+   "text": "80",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(sorted(sorted(sales20)[:1] + [sorted(sales20)[1] + 7] + sorted(sales20)[2:])[:len(sorted(sorted(sales20)[:1] + [sorted(sales20)[1] + 7] + sorted(sales20)[2:])) // 2])",
+   "spec": "",
+   "text": "22",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "median(three)",
+   "spec": "",
+   "text": "2",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "median(three) + 1",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(twin)",
+   "spec": "",
+   "text": "50",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "median(wait10)",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "min(buy10)",
+   "spec": "",
+   "text": "1",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "min(buy10) * len(buy10)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "min(mini5)",
+   "spec": "",
+   "text": "1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "min(pair28)",
+   "spec": "",
+   "text": "2",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "min(q5)",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "min(sales20)",
+   "spec": "",
+   "text": "12",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "min(shopA)",
+   "spec": "",
+   "text": "48",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "min(shopB)",
+   "spec": "",
+   "text": "10",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "min(twin)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)",
+   "spec": "",
+   "text": "30",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) + 10",
+   "spec": "",
+   "text": "40",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10",
+   "spec": "",
+   "text": "20",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mini5.count(max(mini5)) - 1",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mini5.count(min(mini5))",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mode(buy10)",
+   "spec": "",
+   "text": "2",
+   "n": 10
+  },
+  {
+   "kind": "val",
+   "expr": "mode(q5)",
+   "spec": "",
+   "text": "5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mode(wait10)",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mode_a[0]",
+   "spec": "",
+   "text": "12",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "mode_a[1]",
+   "spec": "",
+   "text": "20",
+   "n": 7
+  },
+  {
+   "kind": "val",
+   "expr": "mode_a[1] + mode_b[1]",
+   "spec": "",
+   "text": "47",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mode_a[1] / mode_a[2]",
+   "spec": "",
+   "text": "2.5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mode_a[2]",
+   "spec": "",
+   "text": "8",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "mode_b[0]",
+   "spec": "",
+   "text": "45",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "mode_b[0] / sum(mode_b)",
+   "spec": "",
+   "text": "0.5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "mode_b[1]",
+   "spec": "",
+   "text": "27",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "mode_b[2]",
+   "spec": "",
+   "text": "18",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "pair28[0]",
+   "spec": "",
+   "text": "2",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "pair28[0] * pair28[1]",
+   "spec": "",
+   "text": "16",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "pair28[1]",
+   "spec": "",
+   "text": "8",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "q5.count(mode(q5))",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5, 2)",
+   "spec": "",
+   "text": "1.79",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1)) ** 0.5, 2)",
+   "spec": "",
+   "text": "4.74",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5 * 1000)",
+   "spec": "",
+   "text": "4494",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)",
+   "spec": "",
+   "text": "4.49",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5, 2)",
+   "spec": "",
+   "text": "2.37",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1)) ** 0.5, 2)",
+   "spec": "",
+   "text": "1.29",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5)",
+   "spec": "",
+   "text": "1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5, 2)",
+   "spec": "",
+   "text": "1.2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1)) ** 0.5, 1)",
+   "spec": "",
+   "text": "31.1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5)",
+   "spec": "",
+   "text": "29",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5, 1)",
+   "spec": "",
+   "text": "28.8",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(20 + (0.5 - sum(1 for x in sales20 if 10 <= x < 20) / len(sales20)) / (sum(1 for x in sales20 if 20 <= x < 30) / len(sales20)) * 10, 1)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "round(len(shopA) / (len(shopA) - 1), 3)",
+   "spec": "",
+   "text": "1.167",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(statistics.stdev(cv_h) / mean(cv_h), 3)",
+   "spec": "",
+   "text": "0.049",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "round(statistics.stdev(cv_h), 2)",
+   "spec": "",
+   "text": "7.91",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "round(statistics.stdev(cv_w) / mean(cv_w), 3)",
+   "spec": "",
+   "text": "0.144",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "round(statistics.stdev(cv_w), 2)",
+   "spec": "",
+   "text": "7.91",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)",
+   "spec": "",
+   "text": "22.44",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1), 2)",
+   "spec": "",
+   "text": "1.67",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2)",
+   "spec": "",
+   "text": "1.43",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1), 1)",
+   "spec": "",
+   "text": "966.7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1)",
+   "spec": "",
+   "text": "828.6",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum(x * x for x in shopA) / len(shopA) - mean(shopA) ** 2, 2)",
+   "spec": "",
+   "text": "1.43",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "round(sum(x * x for x in shopA) / len(shopA), 2)",
+   "spec": "",
+   "text": "2501.43",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sat_a[0]",
+   "spec": "",
+   "text": "0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sat_a[1]",
+   "spec": "",
+   "text": "0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sat_a[2]",
+   "spec": "",
+   "text": "60",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sat_a[3]",
+   "spec": "",
+   "text": "40",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sat_a[4]",
+   "spec": "",
+   "text": "0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sat_b[0]",
+   "spec": "",
+   "text": "20",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sat_b[0] + sat_b[1]",
+   "spec": "",
+   "text": "30",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sat_b[1]",
+   "spec": "",
+   "text": "10",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sat_b[2]",
+   "spec": "",
+   "text": "0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sat_b[3]",
+   "spec": "",
+   "text": "10",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sat_b[4]",
+   "spec": "",
+   "text": "60",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0]",
+   "spec": "",
+   "text": "5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0] - sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1]",
+   "spec": "",
+   "text": "1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1]",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[-2]",
+   "spec": "",
+   "text": "5",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[len(buy10)//2 - 1]",
+   "spec": "",
+   "text": "2",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[len(buy10)//2]",
+   "spec": "",
+   "text": "3",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[math.ceil(0.75 * len(buy10)) - 1]",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[math.ceil(0.9 * len(buy10)) - 1]",
+   "spec": "",
+   "text": "5",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[math.floor(1 + (len(buy10) - 1) * 0.75) - 1]",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(buy10)[math.floor(1 + (len(buy10) - 1) * 0.75)]",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(four)[1]",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(four)[2]",
+   "spec": "",
+   "text": "9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(quiz30)[14]",
+   "spec": "",
+   "text": "81",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(quiz30)[15]",
+   "spec": "",
+   "text": "82",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[-1]",
+   "spec": "",
+   "text": "55",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[-2]",
+   "spec": "",
+   "text": "42",
+   "n": 8
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[-3]",
+   "spec": "",
+   "text": "38",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[-4]",
+   "spec": "",
+   "text": "35",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[-5]",
+   "spec": "",
+   "text": "33",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[0]",
+   "spec": "",
+   "text": "12",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[10]",
+   "spec": "",
+   "text": "27",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[1]",
+   "spec": "",
+   "text": "15",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[1] + 7",
+   "spec": "",
+   "text": "22",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[9]",
+   "spec": "",
+   "text": "26",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[len(sales20) // 2 + len(sales20) // 2 // 2 - 1]",
+   "spec": "",
+   "text": "31",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[len(sales20) // 2 + len(sales20) // 2 // 2]",
+   "spec": "",
+   "text": "33",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[len(sales20) // 2 - 1]",
+   "spec": "",
+   "text": "26",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[len(sales20) // 2 // 2 - 1]",
+   "spec": "",
+   "text": "21",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[len(sales20) // 2 // 2]",
+   "spec": "",
+   "text": "22",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sorted(sales20)[len(sales20) // 2]",
+   "spec": "",
+   "text": "27",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "statistics.quantiles(buy10, n=10, method=\"inclusive\")[8]",
+   "spec": "",
+   "text": "6.2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "statistics.quantiles(buy10, n=10, method='inclusive')[8]",
+   "spec": "",
+   "text": "6.2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "statistics.quantiles(buy10, n=20, method=\"inclusive\")[18]",
+   "spec": "",
+   "text": "11.6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "statistics.quantiles(buy10, n=4)[2]",
+   "spec": "",
+   "text": "4.25",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "statistics.quantiles(buy10, n=4, method=\"inclusive\")[2]",
+   "spec": "",
+   "text": "3.75",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "statistics.quantiles(buy10, n=4, method='inclusive')[2]",
+   "spec": "",
+   "text": "3.75",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10))",
+   "spec": "",
+   "text": "2350",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) / len(quiz30)",
+   "spec": ".2f",
+   "text": "78.33",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10))",
+   "spec": "",
+   "text": "560",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) / len(sales20)",
+   "spec": ".2f",
+   "text": "28.00",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(buy10)) ** 2 for x in buy10)",
+   "spec": "",
+   "text": "202",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)",
+   "spec": "",
+   "text": "20.2",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10) * 1000000",
+   "spec": "",
+   "text": "20200000",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(cv_h)) ** 2 for x in cv_h)",
+   "spec": "",
+   "text": "250",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(q5)) ** 2 for x in q5)",
+   "spec": "",
+   "text": "28",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(q5)) ** 2 for x in q5) / (len(q5) - 1)",
+   "spec": "",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(q5)) ** 2 for x in q5) / len(q5)",
+   "spec": "",
+   "text": "5.6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(shopA)) ** 2 for x in shopA)",
+   "spec": "",
+   "text": "10",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(shopB)) ** 2 for x in shopB)",
+   "spec": "",
+   "text": "5800",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - mean(three)) ** 2 for x in three)",
+   "spec": "",
+   "text": "38",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum((x - median(three)) ** 2 for x in three)",
+   "spec": "",
+   "text": "50",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy10 if median(sorted(buy10)[:len(buy10)//2]) <= x <= median(sorted(buy10)[len(buy10)//2:]))",
+   "spec": "",
+   "text": "6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy10 if x < mean(buy10))",
+   "spec": "",
+   "text": "7",
+   "n": 7
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy10 if x <= sorted(buy10)[math.ceil(0.9 * len(buy10)) - 1])",
+   "spec": "",
+   "text": "9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy10 if x <= statistics.quantiles(buy10, n=20, method=\"inclusive\")[18])",
+   "spec": "",
+   "text": "9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy10 if x <= statistics.quantiles(buy10, n=20, method=\"inclusive\")[18]) / len(buy10)",
+   "spec": "",
+   "text": "0.9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy40 if 1 <= x < 2)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in buy40 if 3 <= x < 4)",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 30 <= x < 70)",
+   "spec": "",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 30 <= x < 70) / 40",
+   "spec": ".3f",
+   "text": "0.175",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 70 <= x < 80) / 10",
+   "spec": ".1f",
+   "text": "0.6",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 80 <= x < 90)",
+   "spec": "",
+   "text": "10",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 80 <= x < 90) / 10",
+   "spec": ".1f",
+   "text": "1.0",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 80 <= x < 90) / len(quiz30)",
+   "spec": ".2f",
+   "text": "0.33",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if 90 <= x < 100) / 10",
+   "spec": ".1f",
+   "text": "0.7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if x // 10 == 8)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if x < 80)",
+   "spec": "",
+   "text": "13",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in quiz30 if x < 80) / len(quiz30)",
+   "spec": ".2f",
+   "text": "0.43",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 20)",
+   "spec": "",
+   "text": "4",
+   "n": 9
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 20) / len(sales20)",
+   "spec": "",
+   "text": "0.2",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 20) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.20",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 30)",
+   "spec": "",
+   "text": "13",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 30) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 30) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.65",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 10 <= x < 40) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.90",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 15 <= x < 20)",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 15 <= x < 25)",
+   "spec": "",
+   "text": "7",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 15 <= x < 35)",
+   "spec": "",
+   "text": "15",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 20 <= x < 25)",
+   "spec": "",
+   "text": "4",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 20 <= x < 30)",
+   "spec": "",
+   "text": "9",
+   "n": 15
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 20 <= x < 30) / len(sales20)",
+   "spec": "",
+   "text": "0.45",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 20 <= x < 30) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.45",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 25 <= x < 30)",
+   "spec": "",
+   "text": "5",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 25 <= x < 35)",
+   "spec": "",
+   "text": "8",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 30 <= x < 35)",
+   "spec": "",
+   "text": "3",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 30 <= x < 40)",
+   "spec": "",
+   "text": "5",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 30 <= x < 40) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.25",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 30 <= x < 60)",
+   "spec": "",
+   "text": "7",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 30 <= x < 60) / 3",
+   "spec": ".1f",
+   "text": "2.3",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 30 <= x < 60) / 30",
+   "spec": ".3f",
+   "text": "0.233",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 40 <= x < 50)",
+   "spec": "",
+   "text": "1",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 40 <= x < 50) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.05",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 50 <= x < 60)",
+   "spec": "",
+   "text": "1",
+   "n": 6
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if 50 <= x < 60) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.05",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10 < x <= min(x for x in sales20 if x % 10 == 0 and 10 < x < 60))",
+   "spec": "",
+   "text": "10",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10 <= x < min(x for x in sales20 if x % 10 == 0 and 10 < x < 60))",
+   "spec": "",
+   "text": "9",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) < x <= min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) + 10)",
+   "spec": "",
+   "text": "4",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) <= x < min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) + 10)",
+   "spec": "",
+   "text": "5",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x // 10 == 2)",
+   "spec": "",
+   "text": "9",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 10) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 20)",
+   "spec": "",
+   "text": "4",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 20) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 20) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.20",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 30)",
+   "spec": "",
+   "text": "13",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 30) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 30) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.65",
+   "n": 5
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 40)",
+   "spec": "",
+   "text": "18",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 40) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 40) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.90",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 50)",
+   "spec": "",
+   "text": "19",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 50) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 50) / len(sales20)",
+   "spec": ".2f",
+   "text": "0.95",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 60)",
+   "spec": "",
+   "text": "20",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 60) / len(sales20)",
+   "spec": "",
+   "text": null,
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sales20 if x < 60) / len(sales20)",
+   "spec": ".2f",
+   "text": "1.00",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in sorted(sales20) if x <= sorted(sales20)[1] + 7)",
+   "spec": "",
+   "text": "7",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in three if x <= median(three))",
+   "spec": "",
+   "text": "2",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in three if x <= median(three)) - sum(1 for x in three if x > median(three))",
+   "spec": "",
+   "text": "1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in three if x > median(three))",
+   "spec": "",
+   "text": "1",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(1 for x in wait10 if x < mean(wait10))",
+   "spec": "",
+   "text": "8",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(abs(x - mean(three)) for x in three)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(abs(x - median(three) - 1) for x in three)",
+   "spec": "",
+   "text": "9",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(abs(x - median(three)) for x in three)",
+   "spec": "",
+   "text": "8",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(abs(x - sorted(four)[1]) for x in four)",
+   "spec": "",
+   "text": "16",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(alloc3)",
+   "spec": "",
+   "text": "15",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(buy10)",
+   "spec": "",
+   "text": "40",
+   "n": 7
+  },
+  {
+   "kind": "val",
+   "expr": "sum(buy10) - max(buy10) + buy10_small",
+   "spec": "",
+   "text": "30",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(buy10) - max(buy10) + buy10_top",
+   "spec": "",
+   "text": "63",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(class_n)",
+   "spec": "",
+   "text": "50",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(class_n[i] * class_x[i] for i in range(2))",
+   "spec": "",
+   "text": "3300",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(class_n[i] * class_x[i] for i in range(2)) / sum(class_n)",
+   "spec": "",
+   "text": "66",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(five)",
+   "spec": "",
+   "text": "19",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(five) - max(five)",
+   "spec": "",
+   "text": "10",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(mode_a)",
+   "spec": "",
+   "text": "40",
+   "n": 7
+  },
+  {
+   "kind": "val",
+   "expr": "sum(mode_a) + sum(mode_b)",
+   "spec": "",
+   "text": "130",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(mode_b)",
+   "spec": "",
+   "text": "90",
+   "n": 8
+  },
+  {
+   "kind": "val",
+   "expr": "sum(pair28)",
+   "spec": "",
+   "text": "10",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(q5)",
+   "spec": "",
+   "text": "30",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(quiz30)",
+   "spec": "",
+   "text": "2339",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(sales20)",
+   "spec": "",
+   "text": "552",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(sat_a)",
+   "spec": "",
+   "text": "100",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "sum(sat_a) // 2",
+   "spec": "",
+   "text": "50",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(sat_a) // 2 + 1",
+   "spec": "",
+   "text": "51",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(sat_b)",
+   "spec": "",
+   "text": "100",
+   "n": 1
+  },
+  {
+   "kind": "val",
+   "expr": "sum(shopA)",
+   "spec": "",
+   "text": "350",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(wait10)",
+   "spec": "",
+   "text": "70",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "sum(wgroup_n)",
+   "spec": "",
+   "text": "400",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(wgroup_n[i] * wgroup_x[i] for i in range(2))",
+   "spec": "",
+   "text": "700000",
+   "n": 2
+  },
+  {
+   "kind": "val",
+   "expr": "sum(wgroup_n[i] * wgroup_x[i] for i in range(2)) / sum(wgroup_n)",
+   "spec": "",
+   "text": "1750",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "wgroup_n[0]",
+   "spec": "",
+   "text": "100",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "wgroup_n[1]",
+   "spec": "",
+   "text": "300",
+   "n": 3
+  },
+  {
+   "kind": "val",
+   "expr": "wgroup_x[0]",
+   "spec": "",
+   "text": "1000",
+   "n": 4
+  },
+  {
+   "kind": "val",
+   "expr": "wgroup_x[1]",
+   "spec": "",
+   "text": "2000",
+   "n": 4
+  }
+ ],
+ "data": {
+  "buy10": [
+   "1",
+   "1",
+   "2",
+   "2",
+   "2",
+   "3",
+   "3",
+   "4",
+   "5",
+   "17"
+  ],
+  "buy10_top": "40",
+  "buy10_small": "7",
+  "sales20": [
+   "12",
+   "15",
+   "18",
+   "19",
+   "21",
+   "22",
+   "22",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
+   "31",
+   "33",
+   "35",
+   "38",
+   "42",
+   "55"
+  ],
+  "pack30": [
+   "495",
+   "496",
+   "497",
+   "497",
+   "498",
+   "498",
+   "499",
+   "499",
+   "499",
+   "498",
+   "499",
+   "500",
+   "500",
+   "500",
+   "501",
+   "501",
+   "501",
+   "500",
+   "501",
+   "502",
+   "502",
+   "503",
+   "503",
+   "502",
+   "503",
+   "502",
+   "504",
+   "505",
+   "504",
+   "507"
+  ],
+  "quiz30": [
+   "34",
+   "47",
+   "52",
+   "58",
+   "61",
+   "66",
+   "68",
+   "71",
+   "73",
+   "75",
+   "77",
+   "78",
+   "79",
+   "80",
+   "81",
+   "82",
+   "83",
+   "84",
+   "85",
+   "86",
+   "87",
+   "88",
+   "89",
+   "90",
+   "91",
+   "92",
+   "93",
+   "95",
+   "96",
+   "98"
+  ],
+  "buy40": [
+   "0.6",
+   "0.8",
+   "0.9",
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.4",
+   "1.4",
+   "1.5",
+   "1.6",
+   "1.7",
+   "1.8",
+   "1.9",
+   "2.2",
+   "2.4",
+   "2.6",
+   "2.8",
+   "3.1",
+   "3.3",
+   "3.6",
+   "4.1",
+   "4.3",
+   "4.4",
+   "4.6",
+   "4.8",
+   "5.1",
+   "5.2",
+   "5.3",
+   "5.4",
+   "5.5",
+   "5.6",
+   "5.7",
+   "5.9",
+   "6.1",
+   "6.2",
+   "6.4",
+   "6.6",
+   "6.8",
+   "7.3",
+   "7.7"
+  ],
+  "mode_a": [
+   "12",
+   "20",
+   "8"
+  ],
+  "mode_b": [
+   "45",
+   "27",
+   "18"
+  ],
+  "sat_a": [
+   "0",
+   "0",
+   "60",
+   "40",
+   "0"
+  ],
+  "sat_b": [
+   "20",
+   "10",
+   "0",
+   "10",
+   "60"
+  ],
+  "shopA": [
+   "48",
+   "50",
+   "52",
+   "49",
+   "51",
+   "50",
+   "50"
+  ],
+  "shopB": [
+   "10",
+   "90",
+   "20",
+   "80",
+   "50",
+   "30",
+   "70"
+  ],
+  "alloc3": [
+   "2",
+   "4",
+   "9"
+  ],
+  "five": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "9"
+  ],
+  "five_top": "90",
+  "three": [
+   "1",
+   "2",
+   "9"
+  ],
+  "twin": [
+   "10",
+   "10",
+   "10",
+   "90",
+   "90",
+   "90"
+  ],
+  "wgroup_n": [
+   "100",
+   "300"
+  ],
+  "wgroup_x": [
+   "1000",
+   "2000"
+  ],
+  "pair28": [
+   "2",
+   "8"
+  ],
+  "four": [
+   "1",
+   "2",
+   "9",
+   "10"
+  ],
+  "q5": [
+   "3",
+   "5",
+   "5",
+   "7",
+   "10"
+  ],
+  "class_n": [
+   "20",
+   "30"
+  ],
+  "class_x": [
+   "60",
+   "70"
+  ],
+  "mini5": [
+   "1",
+   "1",
+   "2",
+   "2",
+   "2"
+  ],
+  "wait10": [
+   "2",
+   "3",
+   "3",
+   "4",
+   "4",
+   "4",
+   "5",
+   "6",
+   "7",
+   "32"
+  ],
+  "cv_h": [
+   "150",
+   "155",
+   "160",
+   "165",
+   "170"
+  ],
+  "cv_w": [
+   "45",
+   "50",
+   "55",
+   "60",
+   "65"
+  ]
+ }
+}

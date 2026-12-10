@@ -8,7 +8,7 @@
 // 既存のテストとの違い：oracle.test.ts は確率分布の式の木を照らす。こちらは足し算からの基本の計算と丸めを照らす。
 import { describe, expect, it } from "vitest";
 import ref from "./fixtures/reference.json";
-import { core as calc, present } from "../vendor/tally-math.mjs";
+import { core as calc, present } from "../vendor/tally-math/tally-math.mjs";
 
 type Rd = Record<string, { text: string; approx: boolean }>;
 type DS = { id: string; xs: string[]; rounded: Record<string, Rd>; modes: string[]; [k: string]: unknown };

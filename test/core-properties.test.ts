@@ -4,7 +4,7 @@
 // 見つけ方：fast-check で 10 進の数（整数と小数第 3 位まで）を作り、等式はちょうど（有理数の一致）で確かめる。
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { core as calc, present } from "../vendor/tally-math.mjs";
+import { core as calc, present } from "../vendor/tally-math/tally-math.mjs";
 
 fc.configureGlobal({ seed: 20261210 }); // 札の確かめ・壊し方の記録が走らせるたびに変わらないよう、種を固定する
 
