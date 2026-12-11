@@ -6,8 +6,13 @@ export declare const TALLY_CATALOG: {
     params: string[];
     definition: string;
 }[];
-/** 定義の式の節：Tally の ID の呼び出し・元のデータの名前・ほかの定義・数。 */
+/** 定義の式の節：Tally の ID の呼び出し・元のデータの名前・ほかの定義・数・場合分け。
+ *  場合分け { if, then, else }：if は 0 か 1 になる式（P-EQ・P-LT・P-LE など）。1 なら then、0 なら else だけを計算する（選ばなかった側は計算しない。例：分母が 0 なら 0）。 */
 export type Expr = {
+    readonly if: Expr;
+    readonly then: Expr;
+    readonly else: Expr;
+} | {
     readonly call: string;
     readonly args: readonly Expr[];
 } | {

@@ -1,4 +1,8 @@
 type Expr = {
+    if: Expr;
+    then: Expr;
+    else: Expr;
+} | {
     call: string;
     args: Expr[];
 } | {

@@ -1822,6 +1822,17 @@ function evaluator(defs, raw) {
 			if (!d) throw new BookError(`定義 ${e.def} が無い`);
 			return ev(d.expr, [...seen, e.def]);
 		}
+		if ("if" in e) {
+			const c = ev(e.if, seen);
+			const is = (k) => {
+				if (Array.isArray(c)) return false;
+				const r = call("P-EQ", [c, core_exports.exact(core_exports.q(k))]);
+				return r.ok && !Array.isArray(r.value) && core_exports.toFraction(r.value.value) === "1";
+			};
+			if (is("1")) return ev(e.then, seen);
+			if (is("0")) return ev(e.else, seen);
+			throw new BookError("場合分けの条件が 0 でも 1 でもない");
+		}
 		if (!KNOWN.has(e.call)) throw new BookError(`関数の一覧に ${e.call} が無い`);
 		const r = call(e.call, e.args.map((a) => ev(a, seen)));
 		if (!r.ok) throw new Error(`${e.call}：${r.reason}`);
