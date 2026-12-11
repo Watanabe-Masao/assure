@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Assure：Tally の外から、Tally が公開した束が約束どおりに計算するかを確かめる。Tally は Assure を知らない",
+  "description": "Assure：アプリと Tally の中間の層。定義の本で意味と Tally の関数を結び付け（結び付け）、アプリが出した数を外から計算し直して確かめる（照合）",
   "scripts": {
     "sync": "node scripts/sync-tally.mjs --from",
     "check": "node scripts/sync-tally.mjs --check && python3 scripts/ledger.py && python3 scripts/retail.py && tsc -p . && vitest run && node scripts/bundle.mjs --check",

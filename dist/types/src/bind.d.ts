@@ -29,11 +29,27 @@ export type Definition = {
         readonly why: string;
         readonly equals: Expr;
     }[];
+    /** 出どころの例（照合が当てる。段 3 に数えるのは外の出どころ：持ち主・文献・公の答え。文献と公の答えは locator も） */
     readonly examples?: readonly {
         readonly data: Readonly<Record<string, string>>;
         readonly answer: string;
-        readonly source: string;
+        readonly source: string | {
+            readonly kind: "持ち主" | "文献" | "公の答え" | "教材自身";
+            readonly where: string;
+            readonly locator?: string;
+        };
     }[];
+    /** 求められないと決めてある状態（照合が当てる。ここに当たらない「求められない」は照合で止まる） */
+    readonly refuse_when?: readonly {
+        readonly when: Expr;
+        readonly why: string;
+    }[];
+    readonly range?: {
+        readonly min?: string;
+        readonly max?: string;
+        readonly open?: readonly ("min" | "max")[];
+        readonly why: string;
+    };
 };
 export type Book = {
     readonly definitions: readonly Definition[];

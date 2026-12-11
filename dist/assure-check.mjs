@@ -1,6 +1,6 @@
 // 生成物：src/site.ts・src/check.ts（と vendor の Tally）から scripts/bundle.mjs で作る。手で直さない（npm run bundle）
-import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 // vendor/tally-math/tally-math.mjs
 var __defProp = Object.defineProperty;
@@ -1796,21 +1796,33 @@ function call(id, args) {
 	}
 }
 // src/check.ts
+/** 定義の本・元のデータの側の誤り（データの名前・定義・ID が無い、輪）。Tally が値を断ったのとは分ける：これは「求められない」として通さない */
+var BookError = class extends Error {};
+const KNOWN = new Set(CATALOG.map((e) => e.id));
+/** 段 3 に数えてよい出どころか（外の種類で、文献・公の答えは場所まで書いた物） */
+function externalSource(s) {
+	if (typeof s === "string") return false;
+	if (s.kind === "持ち主") return s.where.trim() !== "";
+	if (s.kind === "文献" || s.kind === "公の答え") return s.where.trim() !== "" && (s.locator ?? "").trim() !== "";
+	return false;
+}
+const sourceText = (s) => typeof s === "string" ? s : `${s.kind}：${s.where}${s.locator ? `・${s.locator}` : ""}`;
 function evaluator(defs, raw) {
 	const byId = new Map(defs.map((d) => [d.id, d]));
 	const ev = (e, seen) => {
 		if ("num" in e) return core_exports.exact(core_exports.q(e.num));
 		if ("data" in e) {
 			const v = raw[e.data];
-			if (v === void 0) throw new Error(`元のデータ ${e.data} が無い`);
+			if (v === void 0) throw new BookError(`元のデータ ${e.data} が無い`);
 			return Array.isArray(v) ? v.map((s) => core_exports.exact(core_exports.q(s))) : core_exports.exact(core_exports.q(v));
 		}
 		if ("def" in e) {
-			if (seen.includes(e.def)) throw new Error(`定義の輪：${[...seen, e.def].join(" → ")}`);
+			if (seen.includes(e.def)) throw new BookError(`定義の輪：${[...seen, e.def].join(" → ")}`);
 			const d = byId.get(e.def);
-			if (!d) throw new Error(`定義 ${e.def} が無い`);
+			if (!d) throw new BookError(`定義 ${e.def} が無い`);
 			return ev(d.expr, [...seen, e.def]);
 		}
+		if (!KNOWN.has(e.call)) throw new BookError(`関数の一覧に ${e.call} が無い`);
 		const r = call(e.call, e.args.map((a) => ev(a, seen)));
 		if (!r.ok) throw new Error(`${e.call}：${r.reason}`);
 		return r.value;
@@ -1840,7 +1852,43 @@ const same = (a, b) => {
 };
 const show = (v) => Array.isArray(v) ? "[並び]" : v.kind === "exact" ? core_exports.toFraction(v.value) : String(core_exports.realToNumber(v));
 const markRx = /<(span|text|tspan)\b([^>]*\bdata-(?:def|data)="[^"]*"[^>]*)>([^<]*)<\/\1>/g;
+const attr = (a, k) => new RegExp(`\\b${k}="([^"]*)"`).exec(a)?.[1];
 const fails = (e) => e instanceof Error ? e.message : String(e);
+/** data-args="名前=元の名前;名前=元の名前" を読む（読めない形は投げる） */
+function parseArgs(s) {
+	const out = {};
+	for (const part of s.split(";").map((x) => x.trim()).filter(Boolean)) {
+		const m = /^([^=\s]+)\s*=\s*([^=\s]+)$/.exec(part);
+		if (!m) throw new Error(`data-args を読めない：${s}`);
+		out[m[1]] = m[2];
+	}
+	return out;
+}
+/** ページの文字から印を拾う。印に書けるのは data-def／data-data・data-fmt・data-refused・data-args（読み替え）・data-at（並びの何番目。0 から） */
+function parseMarks(page) {
+	return [...page.matchAll(markRx)].map((m) => {
+		const a = m[2];
+		const kind = attr(a, "data-def") !== void 0 ? "def" : "data";
+		const refused = attr(a, "data-refused"), fmt = attr(a, "data-fmt"), args = attr(a, "data-args"), at = attr(a, "data-at");
+		let parsed;
+		let bad;
+		try {
+			parsed = args !== void 0 ? parseArgs(args) : void 0;
+		} catch (e) {
+			bad = fails(e);
+		}
+		return {
+			kind,
+			id: attr(a, `data-${kind}`),
+			text: m[3],
+			...fmt !== void 0 ? { fmt } : {},
+			...refused !== void 0 ? { refused } : {},
+			...parsed ? { args: parsed } : {},
+			...bad ? { args: { "（読めない data-args）": bad } } : {},
+			...at !== void 0 ? { at } : {}
+		};
+	});
+}
 function inRange(d, v) {
 	const r = d.range;
 	if (!r) return void 0;
@@ -1881,6 +1929,12 @@ function checkMark(defs, raw, m) {
 		...m.fmt !== void 0 ? { fmt: m.fmt } : {},
 		...m.page !== void 0 ? { where: m.page } : {}
 	};
+	if (m.args && "（読めない data-args）" in m.args) return {
+		...base,
+		ok: false,
+		level: 0,
+		why: m.args["（読めない data-args）"]
+	};
 	let r;
 	try {
 		r = withArgs(raw, m.args);
@@ -1893,14 +1947,29 @@ function checkMark(defs, raw, m) {
 		};
 	}
 	if (m.kind === "data") {
-		const v = r[m.id];
+		let v = r[m.id];
+		if (m.at !== void 0) {
+			if (!Array.isArray(v)) return {
+				...base,
+				ok: false,
+				level: 0,
+				why: `data-at は並びの元のデータに付ける（${m.id} は並びでない）`
+			};
+			if (!/^\d+$/.test(m.at) || Number(m.at) >= v.length) return {
+				...base,
+				ok: false,
+				level: 0,
+				why: `data-at ${m.at} は 0 以上 ${v.length - 1} 以下の整数`
+			};
+			v = v[Number(m.at)];
+		}
 		const ok = m.refused === void 0 && typeof v === "string" && v === m.text;
 		return {
 			...base,
 			expected: typeof v === "string" ? v : void 0,
 			ok,
 			level: 0,
-			...ok ? {} : { why: m.refused ?? "元のデータと違う" }
+			...ok ? {} : { why: m.refused ?? (Array.isArray(v) ? "並びの元のデータ：何番目かを data-at に書く" : "元のデータと違う") }
 		};
 	}
 	const d = defs.find((x) => x.id === m.id);
@@ -1911,14 +1980,39 @@ function checkMark(defs, raw, m) {
 		try {
 			value = evaluator(defs, r)(d.expr);
 		} catch (e) {
-			if (m.refused !== void 0) return {
+			if (e instanceof BookError) return {
+				...base,
+				ok: false,
+				level: 0,
+				why: `定義の本・元のデータの誤り（求められないとは扱わない）：${e.message}`
+			};
+			const declared = (d.refuse_when ?? []).find((w) => {
+				try {
+					return same(evaluator(defs, r)(w.when), core_exports.exact(core_exports.q("1")));
+				} catch {
+					return false;
+				}
+			});
+			if (declared && m.refused !== void 0) return {
 				...base,
 				ok: true,
-				level: 2,
+				level: 0,
 				expected: "（求められない）",
-				why: `求められない：${fails(e)}`
+				refusedAs: declared.why,
+				why: `求められない：${declared.why}（${fails(e)}）`
 			};
-			throw e;
+			if (declared) return {
+				...base,
+				ok: false,
+				level: 0,
+				why: `求められない状態（${declared.why}）なのに、ページは数を出した`
+			};
+			return {
+				...base,
+				ok: false,
+				level: 0,
+				why: `求められない（定義の本に書いた状態ではない）：${fails(e)}`
+			};
 		}
 		if (m.refused !== void 0) return {
 			...base,
@@ -1929,7 +2023,8 @@ function checkMark(defs, raw, m) {
 		const want = format(value, m.fmt);
 		const outside = inRange(d, value);
 		const ok = want === m.text && outside === void 0;
-		const exOk = (d.examples ?? []).length > 0 && (d.examples ?? []).every((x) => format(evaluator(defs, x.data)(d.expr), "num:12") === format(core_exports.exact(core_exports.q(x.answer)), "num:12"));
+		const exs = d.examples ?? [];
+		const exOk = exs.some((x) => externalSource(x.source)) && exs.every((x) => format(evaluator(defs, x.data)(d.expr), "num:12") === format(core_exports.exact(core_exports.q(x.answer)), "num:12"));
 		return {
 			...base,
 			expected: want,
@@ -1955,7 +2050,7 @@ function checkBook(defs, raw) {
 		on: "ページの元のデータ",
 		raw
 	}, ...defs.flatMap((d) => (d.examples ?? []).map((x) => ({
-		on: `出どころの例（${d.id}・${x.source}）`,
+		on: `出どころの例（${d.id}・${sourceText(x.source)}）`,
 		raw: {
 			...raw,
 			...x.data
@@ -2015,14 +2110,14 @@ function checkBook(defs, raw) {
 			const ok = same(got, core_exports.exact(core_exports.q(x.answer)));
 			examples.push({
 				def: d.id,
-				source: x.source,
+				source: sourceText(x.source),
 				ok,
 				...ok ? {} : { detail: `${show(got)} ／ 出どころ ${x.answer}` }
 			});
 		} catch (e) {
 			examples.push({
 				def: d.id,
-				source: x.source,
+				source: sourceText(x.source),
 				ok: false,
 				detail: fails(e)
 			});
@@ -2042,7 +2137,8 @@ function checkBook(defs, raw) {
 *   2. 見出し（# で始まる行、<h1>〜<h6>）
 *   3. 番号の語：第N章・節・部・問・項・版、N章・N節（「6.4節」「第6章」「7章」）、§N.N
 *   4. 日付と時刻：N年・N月・N月N日・YYYY-MM-DD・YYYY/MM/DD・H:MM（「20日」だけは場面の数かもしれないので数える）
-*   5. 記号の付いた番号・ID：英字・#・_・- に続く数（U04・CH-06・#792・TERM-12・x2）、コードの中（`…`・<code>）
+*   5. 記号の付いた番号・ID：英字で始まる語に続く数（U04・CH-06・TERM-12・x2・x_1）と # に続く数（#792）、コードの中（`…`・<code>）。
+*      - は、前に英字があるときだけ ID の一部とみなす（25-10・100-80・-5 の数は数える）
 *   6. 行の頭の箇条書きの番号（「1. 」「1) 」）
 * 「7.2」のような節の参照は、本文に裸で書くと数に数える。数えたくなければ「7.2節」か「§7.2」と書く。
 */
@@ -2061,7 +2157,7 @@ function countUnmarked(page) {
 		new RegExp(`${D}+\\s*月\\s*${D}+\\s*日`, "g"),
 		new RegExp(`${D}+\\s*(?:年|月)`, "g"),
 		new RegExp(`${D}{1,2}[:：]${D}{2}`, "g"),
-		new RegExp(`[A-Za-z#_\\-]+${D}+(?:[A-Za-z_\\-]+${D}*)*`, "g")
+		new RegExp(`(?:[A-Za-z][A-Za-z_\\-]*|#)${D}+(?:[A-Za-z_\\-]+${D}*)*`, "g")
 	];
 	for (const rx of skip) t = t.replace(rx, (m) => " ".repeat(m.length));
 	return [...t.matchAll(/[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/g)].map((m) => ({
@@ -2070,34 +2166,19 @@ function countUnmarked(page) {
 	}));
 }
 // src/site.ts
-/** 4 つの入力を照らす。投げない（読めない入力は、その印の理由になる）。 */
+/** 入力を照らす。投げない（読めない印は、その印の理由になる）。 */
 function checkSite(input, limits = {}) {
 	const defs = input.definitions.definitions;
-	const findings = input.marks.map((m) => {
-		const kind = m.def !== void 0 ? "def" : "data";
-		const mark = {
-			page: m.page,
-			kind,
-			id: m.def ?? m.data,
-			text: m.text,
-			...m.fmt !== void 0 ? { fmt: m.fmt } : {},
-			...m.refused !== void 0 ? { refused: m.refused } : {},
-			...m.data_args ? { args: m.data_args } : {}
-		};
-		if (m.def === void 0 === (m.data === void 0)) return {
-			kind,
-			id: String(m.def ?? m.data),
-			page: m.text,
-			ok: false,
-			level: 0,
-			why: "def と data のどちらか 1 つを書く",
-			at: m.page
-		};
-		return {
-			...checkMark(defs, input.data, mark),
-			at: m.page
-		};
-	});
+	const inputErrors = [];
+	if (input.pages.length === 0) inputErrors.push("本文が 1 節も無い（確かめる物が無い）");
+	const findings = input.pages.flatMap((p) => parseMarks(p.text).map((m) => ({
+		...checkMark(defs, input.data, {
+			...m,
+			page: p.page
+		}),
+		at: p.page
+	})));
+	if (input.pages.length > 0 && findings.length === 0) inputErrors.push("本文から印が 1 つも拾えない（build が印を書き出していない）");
 	const b = checkBook(defs, input.data);
 	const book = [
 		...b.identities.filter((x) => !x.ok).map((x) => ({
@@ -2116,17 +2197,19 @@ function checkSite(input, limits = {}) {
 			detail: `${x.source}：${x.detail ?? ""}`
 		}))
 	];
-	const unmarked = input.texts.map((t) => {
+	const unmarked = input.pages.map((t) => {
 		const items = countUnmarked(t.text);
-		const limit = limits[t.page];
+		const limit = limits[t.page] ?? 0;
 		return {
 			page: t.page,
 			count: items.length,
-			...limit !== void 0 ? { limit } : {},
-			over: limit !== void 0 && items.length > limit,
+			limit,
+			over: items.length > limit,
 			items
 		};
 	});
+	const names = new Set(input.pages.map((p) => p.page));
+	const limitErrors = Object.keys(limits).filter((k) => !names.has(k)).map((k) => `上限の表の ${k} は本文に無い（節の名前が変わった・消えた）`);
 	const mismatches = findings.filter((f) => !f.ok).map((f) => ({
 		page: f.at,
 		id: f.id,
@@ -2135,23 +2218,27 @@ function checkSite(input, limits = {}) {
 		actual: f.page,
 		why: f.why ?? ""
 	}));
-	const refused = findings.filter((f) => f.ok && f.expected === "（求められない）").map((f) => ({
+	const refused = findings.filter((f) => f.ok && f.refusedAs !== void 0).map((f) => ({
 		page: f.at,
 		id: f.id,
-		why: f.why ?? ""
+		why: f.refusedAs
 	}));
 	const byLevel = {};
-	for (const f of findings) if (f.ok && f.kind === "def") byLevel[`段${f.level}`] = (byLevel[`段${f.level}`] ?? 0) + 1;
+	for (const f of findings) if (f.ok && f.kind === "def" && f.refusedAs === void 0) byLevel[`段${f.level}`] = (byLevel[`段${f.level}`] ?? 0) + 1;
 	return {
-		ok: mismatches.length === 0 && book.length === 0 && !unmarked.some((u) => u.over),
+		ok: inputErrors.length === 0 && mismatches.length === 0 && book.length === 0 && !unmarked.some((u) => u.over) && limitErrors.length === 0,
+		inputErrors,
 		mismatches,
 		refused,
 		book,
 		unmarked,
+		limitErrors,
 		summary: {
+			pages: input.pages.length,
 			marks: findings.length,
 			matched: findings.filter((f) => f.ok).length,
 			byLevel,
+			refused: refused.length,
 			unmarked: unmarked.reduce((s, u) => s + u.count, 0),
 			book: {
 				identities: b.identities.length,
@@ -2164,15 +2251,25 @@ function checkSite(input, limits = {}) {
 function readJson(path) {
 	return JSON.parse(readFileSync(path, "utf8"));
 }
-/** 4 つのファイルを読む。texts は texts.json か、marks.json を {marks, texts} の形で書いたもの。 */
-function readSite(dir) {
-	const m = readJson(join(dir, "marks.json"));
-	const texts = Array.isArray(m) ? existsSync(join(dir, "texts.json")) ? readJson(join(dir, "texts.json")) : [] : m.texts;
+/** 入力を読む。本文は texts.json（[{page, text}]）か、--html のフォルダーの .html（page はフォルダーからの道。.html を除く）。
+*  marks.json は読まない（印は本文から拾う）。置いてあれば、古い形のままの誤りとして止める。 */
+function readSite(dir, htmlDir) {
+	if (existsSync(join(dir, "marks.json"))) throw new Error("marks.json は使わない（印は本文から拾う。docs/using.md）。消して、本文に印を残す");
+	let pages;
+	if (htmlDir) {
+		const files = (d) => readdirSync(d).flatMap((f) => statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)]);
+		pages = files(htmlDir).filter((f) => f.endsWith(".html")).sort().map((f) => ({
+			page: relative(htmlDir, f).replace(/\\/g, "/").replace(/\.html$/, ""),
+			text: readFileSync(f, "utf8")
+		}));
+	} else {
+		if (!existsSync(join(dir, "texts.json"))) throw new Error("texts.json が無い（本文を書き出すか、--html で公開するページのフォルダーを指す）");
+		pages = readJson(join(dir, "texts.json"));
+	}
 	return {
 		definitions: readJson(join(dir, "definitions.json")),
 		data: readJson(join(dir, "data.json")),
-		marks: Array.isArray(m) ? m : m.marks,
-		texts
+		pages
 	};
 }
 function main(argv) {
@@ -2182,12 +2279,12 @@ function main(argv) {
 	};
 	const dir = opt("--dir");
 	if (!dir) {
-		console.error("使い方：node assure-check.mjs --dir out/site/assure [--limits 上限.json] [--json 報告.json]");
+		console.error("使い方：node assure-check.mjs --dir out/site/assure [--html ページのフォルダー] [--limits 上限.json] [--json 報告.json]");
 		return 2;
 	}
 	let input, limits = {};
 	try {
-		input = readSite(dir);
+		input = readSite(dir, opt("--html"));
 		const l = opt("--limits");
 		if (l) limits = readJson(l);
 	} catch (e) {
@@ -2198,12 +2295,14 @@ function main(argv) {
 	const out = opt("--json");
 	if (out) writeFileSync(out, JSON.stringify(r, null, 1) + "\n");
 	const s = r.summary;
-	console.log(`印 ${s.marks}・一致 ${s.matched}（${Object.entries(s.byLevel).map(([k, v]) => `${k} ${v}`).join("・") || "—"}）・求められない ${r.refused.length}・印の無い数 ${s.unmarked}`);
+	for (const e of r.inputErrors) console.log(`✗ 入力：${e}`);
+	console.log(`節 ${s.pages}・印 ${s.marks}・一致 ${s.matched}（${Object.entries(s.byLevel).map(([k, v]) => `${k} ${v}`).join("・") || "—"}・求められない ${s.refused}）・印の無い数 ${s.unmarked}`);
 	for (const x of r.mismatches) console.log(`✗ ${x.page} ${x.id}${x.fmt ? `|${x.fmt}` : ""}：ページ ${x.actual} ／ 照合 ${x.expected ?? "—"}：${x.why}`);
 	for (const x of r.book) console.log(`✗ 定義の本（${x.kind}）${x.def}：${x.detail}`);
-	for (const u of r.unmarked.filter((u) => u.over)) console.log(`✗ ${u.page}：印の無い数 ${u.count}（上限 ${u.limit}）`);
+	for (const u of r.unmarked.filter((u) => u.over)) console.log(`✗ ${u.page}：印の無い数 ${u.count}（上限 ${u.limit}${u.limit === 0 ? "。上限の表に無い節は 0" : ""}）`);
+	for (const e of r.limitErrors) console.log(`✗ ${e}`);
 	console.log(r.ok ? "✓ 照合 OK" : "✗ 照合で止める");
-	return r.ok ? 0 : 1;
+	return r.inputErrors.length ? 2 : r.ok ? 0 : 1;
 }
 if ((() => {
 	try {
