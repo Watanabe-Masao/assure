@@ -4,7 +4,7 @@
     "tally",
     "tally-math"
   ],
-  "commit": "cfb55ca7094e1fc041c0d306cc555011f6979fdb",
+  "commit": "51a40bfccaf44531c72449ca8b94986e9843434b",
   "files": {
     "tally-math/tally-math.d.mts": "66345686242dd6912ca06f932fd64d2a60b84e1319f3002008a1892aa5d59f93",
     "tally-math/tally-math.mjs": "09495d2f0b8a953675a5a97e879130caa6d2f5ec815a56dff958ea82e1452847",
@@ -20,14 +20,10 @@
     "tally-math/types/present/number.d.ts": "2f657ab8e07e84333d580e312eaa5b60806b1eb586711dda58cf1442123300f3",
     "tally-math/types/spec.d.ts": "5fb6e49182ba3811a3251183444026c40097e1cf641aa9d67ada0d48ed4f4431",
     "tally/tally.d.mts": "5607cacd4bedc0aa0fa26c9af57e53a35c195c60c1f6b163e72df94ab4221855",
-    "tally/tally.mjs": "c5aab45fc182026fc35dc31ea2f306d581e693b673b17fda04e60c857aa9a0b7",
+    "tally/tally.mjs": "e0c95a0709079ce57c86d85ed2dbc5bbd7d6a34e8b464284a3ec99778db98257",
     "tally/types/contract/index.d.ts": "0eff38b110670456d5bbf81cae4cb9ad44f74f5739967362d25349f5cfef11c5",
     "tally/types/contract/quantity.d.ts": "63e927beb4588817b89fd3d24e79d74d753a490a4ade159b8320fa53216385e8",
     "tally/types/contract/types.d.ts": "0a39a2bf328e2aa310906307d4560c0feea4b3b41aef11db25fdc35e7ced2693",
-    "tally/types/gate/index.d.ts": "07efa4f7fbd75a925e7882913826f179f85d7929cb29239ad1390cdce1688de1",
-    "tally/types/index.d.ts": "3e53a0a8adb5a2359d51d2a7054c0d7c249cd6104a69fefabea1776ce1d37178",
-    "tally/types/ledger/index.d.ts": "a0d36f2b09611abfd8efb46ee72591d8db59144beb0a784485a3657f95f14fb7",
-    "tally/types/promise/index.d.ts": "0c3439276b4c72d25ae30363bd766b41bcad25bf1ada75095cb545a9993404f5",
-    "tally/types/trace/index.d.ts": "b42bafaf9e0c8c71c9659e9ca7db97dd24724780a2cf319d6e2dfb9bbda0d90f"
+    "tally/types/index.d.ts": "9e296af1080f5e082f4ce49b3e7f2d17205abd4ee19317db2e1d04cc99b12f87"
   }
 }
