@@ -198,11 +198,22 @@ def ev_a(n: ast.AST, env: dict, src: str):
         return out
     if isinstance(n, ast.List | ast.Tuple):
         return [ev_a(e, env, src) for e in n.elts]
-    if isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, int):
+    if isinstance(n, ast.Subscript):
         xs = ev_a(n.value, env, src)
         if not isinstance(xs, list):
             raise Unsupported("並びでない物の取り出し")
-        return xs[n.slice.value]
+        def idx(e):
+            if e is None:
+                return None
+            v = ev_a(e, env, src)
+            if not (isinstance(v, Fraction) and v.denominator == 1):
+                raise Unsupported("整数でない番号")
+            return int(v)
+        if isinstance(n.slice, ast.Slice):
+            if n.slice.step is not None:
+                raise Unsupported("飛ばしの付いた切り出し")
+            return xs[idx(n.slice.lower):idx(n.slice.upper)]
+        return xs[idx(n.slice)]
     raise Unsupported(f"この形（{type(n).__name__}）")
 
 
@@ -231,7 +242,7 @@ def eval_b(expr: str, data: dict) -> float:
             raise ValueError("最頻値が 1 つに決まらない")
         return float(v[c.argmax()])
 
-    fns = {"sum": lambda xs: float(np.sum(np.asarray(list(xs), dtype=float))), "len": lambda xs: float(len(list(xs))),
+    fns = {"sum": lambda xs: float(np.sum(np.asarray(list(xs), dtype=float))), "len": lambda xs: len(list(xs)),
            "sorted": lambda xs: sorted(xs), "mean": lambda xs: float(np.mean(np.asarray(list(xs), dtype=float))),
            "median": lambda xs: float(np.median(np.asarray(list(xs), dtype=float))), "mode": mode,
            "max": lambda *a: float(np.max(a[0])) if len(a) == 1 else float(max(a)),
@@ -241,7 +252,7 @@ def eval_b(expr: str, data: dict) -> float:
            "pstdev": lambda xs: float(np.std(np.asarray(list(xs), dtype=float), ddof=0)),
            "variance": lambda xs: float(np.var(np.asarray(list(xs), dtype=float), ddof=1)),
            "pvariance": lambda xs: float(np.var(np.asarray(list(xs), dtype=float), ddof=0)),
-           "sqrt": lambda x: float(np.sqrt(x)), "floor": lambda x: float(np.floor(x)), "ceil": lambda x: float(np.ceil(x))}
+           "sqrt": lambda x: float(np.sqrt(x)), "floor": lambda x: int(np.floor(x)), "ceil": lambda x: int(np.ceil(x))}
 
     class M:
         pass
@@ -273,6 +284,57 @@ def is_sum_sq(n: ast.AST) -> str | None:
     return it.id if ast.unparse(g.elt) == ast.unparse(ast.parse(want, mode="eval").body) else None
 
 
+def count_form(n: ast.AST) -> tuple[str, str, ast.AST | None, ast.AST] | None:
+    """sum(1 for x in D if A <= x < B) → ("countInRange", D, A, B)、sum(1 for x in D if x < B) → ("countBelow", D, None, B)。
+    決まった書き方だけを読む（端の式に x が出ない物だけ）。左を含み右を含まない、の向きを変えて読まない。"""
+    if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "sum" and len(n.args) == 1 and not n.keywords):
+        return None
+    g = n.args[0]
+    if not (isinstance(g, ast.GeneratorExp) and len(g.generators) == 1 and len(g.generators[0].ifs) == 1):
+        return None
+    gen = g.generators[0]
+    if not (isinstance(g.elt, ast.Constant) and g.elt.value == 1 and isinstance(gen.iter, ast.Name) and isinstance(gen.target, ast.Name)):
+        return None
+    x, c = gen.target.id, gen.ifs[0]
+    if not isinstance(c, ast.Compare):
+        return None
+    free = lambda e: all(not (isinstance(m, ast.Name) and m.id == x) for m in ast.walk(e))
+    is_x = lambda e: isinstance(e, ast.Name) and e.id == x
+    if len(c.ops) == 2 and isinstance(c.ops[0], ast.LtE) and isinstance(c.ops[1], ast.Lt) and is_x(c.comparators[0]) \
+            and free(c.left) and free(c.comparators[1]):
+        return ("countInRange", gen.iter.id, c.left, c.comparators[1])
+    if len(c.ops) == 1 and isinstance(c.ops[0], ast.Lt) and is_x(c.left) and free(c.comparators[0]):
+        return ("countBelow", gen.iter.id, None, c.comparators[0])
+    return None
+
+
+def half_median(n: ast.AST, data: dict) -> tuple[str, int] | None:
+    """四分位数の半分の決め方（中央の値を除いた下半分・上半分の中央値）と同じ書き方だけを読む。
+    median(sorted(D)[:h]) → (D, 0)。上半分は、個数が偶数なら median(sorted(D)[h:])、奇数なら median(sorted(D)[h + 1:]) → (D, 2)。
+    h は len(D) // 2 か len(sorted(D)) // 2。個数の偶奇は、台帳のデータで決める（奇数で [h:] と書いた物は中央の値を含むので読まない）。"""
+    if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "median" and len(n.args) == 1):
+        return None
+    a = n.args[0]
+    if not (isinstance(a, ast.Subscript) and isinstance(a.slice, ast.Slice) and a.slice.step is None):
+        return None
+    v = a.value
+    if not (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "sorted" and len(v.args) == 1
+            and isinstance(v.args[0], ast.Name)):
+        return None
+    d = v.args[0].id
+    if not isinstance(data.get(d), list):
+        return None
+    odd = len(data[d]) % 2 == 1
+    norm = lambda e: ast.unparse(e).replace(f"len(sorted({d}))", f"len({d})").replace(" ", "")
+    h = f"len({d})//2"
+    lo, up = a.slice.lower, a.slice.upper
+    if lo is None and up is not None and norm(up) == h:
+        return d, 0
+    if up is None and lo is not None and norm(lo) == (h + "+1" if odd else h):
+        return d, 2
+    return None
+
+
 def to_tree(expr: str, data: dict) -> tuple[dict, list[str]]:
     src = expr
     used: list[str] = []
@@ -289,6 +351,16 @@ def to_tree(expr: str, data: dict) -> tuple[dict, list[str]]:
             return {"sym": n.id}
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
             return {"op": "neg", "args": [t(n.operand)]}
+        if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) \
+                and n.value.func.id == "sorted" and len(n.value.args) == 1 and not n.value.keywords and not isinstance(n.slice, ast.Slice):
+            # 何番目に小さい値：P-AT(P-SORT-ASC(D), i)。後ろから数える番号（-k）は、個数−k にする
+            lst = {"op": "sort", "args": [t(n.value.args[0])]}
+            i = n.slice
+            if isinstance(i, ast.UnaryOp) and isinstance(i.op, ast.USub) and isinstance(i.operand, ast.Constant):
+                idx = {"op": "sub", "args": [{"op": "count", "args": [lst]}, {"num": num_text(i.operand, src)}]}
+            else:
+                idx = t(i)
+            return {"op": "at", "args": [lst, idx]}
         if isinstance(n, ast.Subscript):
             # データの何番目か（決まった番号だけ）：計算でなくデータを指すことなので、その要素を 1 つの記号の値にする
             if not (isinstance(n.value, ast.Name) and n.value.id in data and isinstance(data[n.value.id], list)
@@ -307,7 +379,26 @@ def to_tree(expr: str, data: dict) -> tuple[dict, list[str]]:
             if m is None:
                 raise Unsupported("この演算子")
             return {"op": m, "args": [t(n.left), t(n.right)]}
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "sorted" and len(n.args) == 1 and not n.keywords:
+            return {"op": "sort", "args": [t(n.args[0])]}
         if isinstance(n, ast.Call):
+            cf = count_form(n)
+            if cf is not None:
+                op, d, a, b = cf
+                if d not in data:
+                    raise Unsupported(f"知らない名前 {d}")
+                if d not in used:
+                    used.append(d)
+                return {"op": op, "args": [{"sym": d}, *([t(a)] if a is not None else []), t(b)]}
+            hm = half_median(n, data)
+            if hm is not None:
+                d, which = hm
+                if d not in used:
+                    used.append(d)
+                return {"op": "at", "args": [{"op": "quartiles", "args": [{"sym": d}]}, {"num": str(which)}]}
+            if isinstance(n.func, ast.Name) and n.func.id == "mode" and len(n.args) == 1:
+                # statistics.mode は 1 つに決まる最頻値（答え A・B は、1 つに決まらなければ断る）。決まるとき、すべての最頻値の並びの 0 番目と同じ
+                return {"op": "at", "args": [{"op": "modes", "args": [t(n.args[0])]}, {"num": "0"}]}
             x = is_sum_sq(n)
             if x is not None:
                 if x not in used:

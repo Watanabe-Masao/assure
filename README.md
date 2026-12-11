@@ -4,16 +4,14 @@
 
 - 設計と全体の図：[docs/design.md](docs/design.md)
 - アプリから使う：[docs/using.md](docs/using.md)（束 `dist/assure-bind.mjs`、定義の本、呼び方、9 つのモードの ID）
-- 今のリポジトリの中身は、0 から考え直す前の形（Tally を外から確かめる道具）。違いは docs/design.md の「今の実装との違い」。
+- 今のリポジトリの中身は、0 から考え直す前の形（Tally を外から確かめる道具）が一部残っている。違いは docs/design.md の「今の実装との違い」。芯の確かめ（独立した見本・性質・境目・見せ方）は 2026-12-11 に Tally へ移した。
 
 ## 今の中身
 
 | 確かめ | 中身 |
 | --- | --- |
-| `test/core-oracle.test.ts` | 独立した見本とちょうど一致する |
-| `test/core-properties.test.ts` | 数学の性質（対称・同変・単調など）。種を固定した性質のテスト |
-| `test/core-boundary.test.ts` | 境目・定義域の外・値の種類 |
-| `test/present-number.test.ts` | 数の見せ方 |
+| `test/stats2-copy.test.ts` | 教材の写し（第 6 章）で、結び付けと照合を確かめる |
+| `test/site.test.ts` | 照合の束（`dist/assure-check.mjs`）を、教材の CI と同じ使い方で確かめる |
 | `test/retail.test.ts` | 2 つ目の使う側の実例（小売の計数。`consumers/retail/`）を、つないだ契約の評価で確かめる。定義書から書き写した答え（`scripts/retail.py`）・登録簿の不変条件・誤った契約の木を見つけること |
 | `test/ledger.test.ts` | 使う側の台帳の写し（`ledger/`）を、使う側と同じ入口（契約の評価）で Tally に当て、出た数を 3 つの答えと突き合わせる。誤った芯を当てると不一致が出ることも確かめる |
 

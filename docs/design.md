@@ -136,6 +136,6 @@ Tally 純粋関数   起点。入力と出力に責任を持つ
 ## 7. 今の実装との違い（移し替えの材料。計画は別に立てる）
 
 - 契約の仕組み（契約の型・評価・つなぎ・場合分け・条件・量の種類・言葉のセット）は今 Tally（packages/tally）にある。Assure へ移す。
-- 純粋関数の確かめ（scripts/oracle.py・test/core-*.test.ts・present-number.test.ts）は今ここにある。Tally が保証するので Tally へ移す。
+- 純粋関数の確かめ（独立した見本・性質・境目・見せ方）は、2026-12-11 に Tally へ移した（Tally の packages/tally-math/scripts/core_oracle.py と test/core-*.test.ts）。
 - 統計の教材の旧ラボ（iframe の HTML。ラボごとに自前の JS で計算）：これ以上増やさない（渡辺さん 2026-12-10）。いずれ移行する。移行の時期と形は、教材の側の計画（stats2-course の issue 792 など）で決める。
 - consumers/retail（小売の契約）は Test4 が持つ契約書の下書き、ledger/stats2（統計の教材の台帳の写し）は stats2-course の確かめの下書き。どちらも、使われ方としてはアプリの中に置く物。
