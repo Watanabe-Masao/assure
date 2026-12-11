@@ -3,7 +3,11 @@
 // 台帳は通り道の両端で取る：入力は元のデータ（結び付けに渡す前）、出力はページの文字（印の付いた span の中身）。
 // 共有する物（Tally・定義の本）の誤りはここでは見つからない。それを守るのは、定義の本の恒等式と出どころの例（ここで当てる）と、Tally 自身の確かめ。
 // 返すもの：数ごとの結果と、保証の何段目まで届いたか。id の無い数の一覧。
-import { call, core, present, type Datum } from "../vendor/tally-math/tally-math.mjs";
+import { CATALOG, call, core, present, type Datum } from "../vendor/tally-math/tally-math.mjs";
+
+/** 定義の本・元のデータの側の誤り（データの名前・定義・ID が無い、輪）。Tally が値を断ったのとは分ける：これは「求められない」として通さない */
+class BookError extends Error {}
+const KNOWN = new Set(CATALOG.map((e) => e.id));
 
 type Expr = { call: string; args: Expr[] } | { data: string } | { def: string } | { num: string };
 export type Def = {
@@ -11,11 +15,24 @@ export type Def = {
   meaning: string;
   expr: Expr;
   identities?: { why: string; equals: Expr }[];
-  examples?: { data: Record<string, string>; answer: string; source: string }[];
+  /** 出どころの例。段 3 に数えるのは、外の出どころ（持ち主・文献・公の答え）の例だけ。文献と公の答えは場所（locator）が要る。文字だけの source（種類の無い物）は確かめるが段 3 に数えない */
+  examples?: { data: Record<string, string>; answer: string; source: string | ExampleSource }[];
+  /** 求められないと決めてある状態（例：基準が 0）。when は 0 か 1 になる式。ここに当たらない「求められない」は止める */
+  refuse_when?: { when: Expr; why: string }[];
   /** 値域：意味から決まる、取りうる値の範囲（例：増減率は −1 以上、割合は 0 以上 1 以下）。端は含む。open で含まない端を書く */
   range?: { min?: string; max?: string; open?: ("min" | "max")[]; why: string };
 };
 export type Raw = Record<string, string | string[]>;
+export type ExampleSource = { kind: "持ち主" | "文献" | "公の答え" | "教材自身"; where: string; locator?: string };
+
+/** 段 3 に数えてよい出どころか（外の種類で、文献・公の答えは場所まで書いた物） */
+export function externalSource(s: string | ExampleSource): boolean {
+  if (typeof s === "string") return false;
+  if (s.kind === "持ち主") return s.where.trim() !== "";
+  if (s.kind === "文献" || s.kind === "公の答え") return s.where.trim() !== "" && (s.locator ?? "").trim() !== "";
+  return false;
+}
+const sourceText = (s: string | ExampleSource) => (typeof s === "string" ? s : `${s.kind}：${s.where}${s.locator ? `・${s.locator}` : ""}`);
 
 export type Finding = {
   kind: "def" | "data";
@@ -27,8 +44,10 @@ export type Finding = {
   why?: string;
   /** 印の場所（章と節の id など。教材の印の一覧から） */
   where?: string;
-  /** 保証の段：1＝Tally の関数だけで計算した、2＝ページの文字が定義どおり、3＝出どころの例も通った */
+  /** 保証の段：1＝Tally の関数だけで計算した、2＝ページの文字が定義どおり、3＝外の出どころの例も通った。求められない印は 0（段に数えない） */
   level: 0 | 1 | 2 | 3;
+  /** 定義の本に書いた状態で求められなかった印（一致には数えるが、段には数えない） */
+  refusedAs?: string;
 };
 export type Report = {
   findings: Finding[];
@@ -46,15 +65,16 @@ function evaluator(defs: Def[], raw: Raw) {
     if ("num" in e) return core.exact(core.q(e.num));
     if ("data" in e) {
       const v = raw[e.data];
-      if (v === undefined) throw new Error(`元のデータ ${e.data} が無い`);
+      if (v === undefined) throw new BookError(`元のデータ ${e.data} が無い`);
       return Array.isArray(v) ? v.map((s) => core.exact(core.q(s))) : core.exact(core.q(v));
     }
     if ("def" in e) {
-      if (seen.includes(e.def)) throw new Error(`定義の輪：${[...seen, e.def].join(" → ")}`);
+      if (seen.includes(e.def)) throw new BookError(`定義の輪：${[...seen, e.def].join(" → ")}`);
       const d = byId.get(e.def);
-      if (!d) throw new Error(`定義 ${e.def} が無い`);
+      if (!d) throw new BookError(`定義 ${e.def} が無い`);
       return ev(d.expr, [...seen, e.def]);
     }
+    if (!KNOWN.has(e.call)) throw new BookError(`関数の一覧に ${e.call} が無い`);
     const r = call(e.call, e.args.map((a) => ev(a, seen)));
     if (!r.ok) throw new Error(`${e.call}：${r.reason}`);
     return r.value;
@@ -92,15 +112,42 @@ const attr = (a: string, k: string) => new RegExp(`\\b${k}="([^"]*)"`).exec(a)?.
 const fails = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** 印 1 つ：計算した数（def）か元のデータ（data）。args は、定義の中のデータの名前を元のデータの別の名前に読み替える（同じ定義を別のデータに当てるとき） */
-export type Mark = { page?: string; kind: "def" | "data"; id: string; fmt?: string; refused?: string; text: string; args?: Record<string, string> };
+export type Mark = { page?: string; kind: "def" | "data"; id: string; fmt?: string; refused?: string; text: string; args?: Record<string, string>; at?: string };
 
-/** ページの文字から印を拾う。 */
+/** data-args="名前=元の名前;名前=元の名前" を読む（読めない形は投げる） */
+function parseArgs(s: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of s.split(";").map((x) => x.trim()).filter(Boolean)) {
+    const m = /^([^=\s]+)\s*=\s*([^=\s]+)$/.exec(part);
+    if (!m) throw new Error(`data-args を読めない：${s}`);
+    out[m[1]!] = m[2]!;
+  }
+  return out;
+}
+
+/** ページの文字から印を拾う。印に書けるのは data-def／data-data・data-fmt・data-refused・data-args（読み替え）・data-at（並びの何番目。0 から） */
 export function parseMarks(page: string): Mark[] {
   return [...page.matchAll(markRx)].map((m) => {
     const a = m[2]!;
     const kind: "def" | "data" = attr(a, "data-def") !== undefined ? "def" : "data";
-    const refused = attr(a, "data-refused"), fmt = attr(a, "data-fmt");
-    return { kind, id: attr(a, `data-${kind}`)!, text: m[3]!, ...(fmt !== undefined ? { fmt } : {}), ...(refused !== undefined ? { refused } : {}) };
+    const refused = attr(a, "data-refused"), fmt = attr(a, "data-fmt"), args = attr(a, "data-args"), at = attr(a, "data-at");
+    let parsed: Record<string, string> | undefined;
+    let bad: string | undefined;
+    try {
+      parsed = args !== undefined ? parseArgs(args) : undefined;
+    } catch (e) {
+      bad = fails(e);
+    }
+    return {
+      kind,
+      id: attr(a, `data-${kind}`)!,
+      text: m[3]!,
+      ...(fmt !== undefined ? { fmt } : {}),
+      ...(refused !== undefined ? { refused } : {}),
+      ...(parsed ? { args: parsed } : {}),
+      ...(bad ? { args: { "（読めない data-args）": bad } } : {}),
+      ...(at !== undefined ? { at } : {}),
+    };
   });
 }
 
@@ -141,6 +188,7 @@ function withArgs(raw: Raw, args?: Record<string, string>): Raw {
 /** 印 1 つを、定義の本と元のデータで計算し直して比べる。 */
 export function checkMark(defs: Def[], raw: Raw, m: Mark): Finding {
   const base = { kind: m.kind, id: m.id, page: m.text, ...(m.fmt !== undefined ? { fmt: m.fmt } : {}), ...(m.page !== undefined ? { where: m.page } : {}) };
+  if (m.args && "（読めない data-args）" in m.args) return { ...base, ok: false, level: 0, why: m.args["（読めない data-args）"]! };
   let r: Raw;
   try {
     r = withArgs(raw, m.args);
@@ -148,9 +196,14 @@ export function checkMark(defs: Def[], raw: Raw, m: Mark): Finding {
     return { ...base, ok: false, level: 0, why: fails(e) };
   }
   if (m.kind === "data") {
-    const v = r[m.id];
+    let v = r[m.id];
+    if (m.at !== undefined) {
+      if (!Array.isArray(v)) return { ...base, ok: false, level: 0, why: `data-at は並びの元のデータに付ける（${m.id} は並びでない）` };
+      if (!/^\d+$/.test(m.at) || Number(m.at) >= v.length) return { ...base, ok: false, level: 0, why: `data-at ${m.at} は 0 以上 ${v.length - 1} 以下の整数` };
+      v = v[Number(m.at)];
+    }
     const ok = m.refused === undefined && typeof v === "string" && v === m.text;
-    return { ...base, expected: typeof v === "string" ? v : undefined, ok, level: 0, ...(ok ? {} : { why: m.refused ?? "元のデータと違う" }) };
+    return { ...base, expected: typeof v === "string" ? v : undefined, ok, level: 0, ...(ok ? {} : { why: m.refused ?? (Array.isArray(v) ? "並びの元のデータ：何番目かを data-at に書く" : "元のデータと違う") }) };
   }
   const d = defs.find((x) => x.id === m.id);
   try {
@@ -160,15 +213,26 @@ export function checkMark(defs: Def[], raw: Raw, m: Mark): Finding {
     try {
       value = evaluator(defs, r)(d.expr);
     } catch (e) {
-      // ページが「求められない」と出していて、照合でも求められないなら一致
-      if (m.refused !== undefined) return { ...base, ok: true, level: 2, expected: "（求められない）", why: `求められない：${fails(e)}` };
-      throw e;
+      if (e instanceof BookError) return { ...base, ok: false, level: 0, why: `定義の本・元のデータの誤り（求められないとは扱わない）：${e.message}` };
+      // 求められない：定義の本に書いた状態（refuse_when）に当たり、ページも求められないと出したときだけ通す。
+      // それ以外（定義・ID・データの名前の誤りなど）は止める。両方が同じ理由で断っても一致にしない
+      const declared = (d.refuse_when ?? []).find((w) => {
+        try {
+          return same(evaluator(defs, r)(w.when), core.exact(core.q("1")));
+        } catch {
+          return false;
+        }
+      });
+      if (declared && m.refused !== undefined) return { ...base, ok: true, level: 0, expected: "（求められない）", refusedAs: declared.why, why: `求められない：${declared.why}（${fails(e)}）` };
+      if (declared) return { ...base, ok: false, level: 0, why: `求められない状態（${declared.why}）なのに、ページは数を出した` };
+      return { ...base, ok: false, level: 0, why: `求められない（定義の本に書いた状態ではない）：${fails(e)}` };
     }
     if (m.refused !== undefined) return { ...base, ok: false, level: 1, why: `ページは求められないと出したが、照合では求められる（${m.refused}）` };
     const want = format(value, m.fmt);
     const outside = inRange(d, value);
     const ok = want === m.text && outside === undefined;
-    const exOk = (d.examples ?? []).length > 0 && (d.examples ?? []).every((x) => format(evaluator(defs, x.data)(d.expr), "num:12") === format(core.exact(core.q(x.answer)), "num:12"));
+    const exs = d.examples ?? [];
+    const exOk = exs.some((x) => externalSource(x.source)) && exs.every((x) => format(evaluator(defs, x.data)(d.expr), "num:12") === format(core.exact(core.q(x.answer)), "num:12"));
     return { ...base, expected: want, ok, level: ok ? (exOk ? 3 : 2) : 1, ...(ok ? {} : { why: outside ?? "ページの文字が定義どおりでない" }) };
   } catch (e) {
     return { ...base, ok: false, level: 0, why: fails(e) };
@@ -182,7 +246,7 @@ export function checkBook(defs: Def[], raw: Raw): Pick<Report, "identities" | "e
   const ranges: Report["ranges"] = [];
   const dataSets: { on: string; raw: Raw }[] = [
     { on: "ページの元のデータ", raw },
-    ...defs.flatMap((d) => (d.examples ?? []).map((x) => ({ on: `出どころの例（${d.id}・${x.source}）`, raw: { ...raw, ...x.data } }))),
+    ...defs.flatMap((d) => (d.examples ?? []).map((x) => ({ on: `出どころの例（${d.id}・${sourceText(x.source)}）`, raw: { ...raw, ...x.data } }))),
   ];
   for (const d of defs) {
     for (const idn of d.identities ?? []) {
@@ -221,9 +285,9 @@ export function checkBook(defs: Def[], raw: Raw): Pick<Report, "identities" | "e
       try {
         const got = evaluator(defs, x.data)(d.expr);
         const ok = same(got, core.exact(core.q(x.answer)));
-        examples.push({ def: d.id, source: x.source, ok, ...(ok ? {} : { detail: `${show(got)} ／ 出どころ ${x.answer}` }) });
+        examples.push({ def: d.id, source: sourceText(x.source), ok, ...(ok ? {} : { detail: `${show(got)} ／ 出どころ ${x.answer}` }) });
       } catch (e) {
-        examples.push({ def: d.id, source: x.source, ok: false, detail: fails(e) });
+        examples.push({ def: d.id, source: sourceText(x.source), ok: false, detail: fails(e) });
       }
     }
   }
@@ -238,7 +302,8 @@ export function checkBook(defs: Def[], raw: Raw): Pick<Report, "identities" | "e
  *   2. 見出し（# で始まる行、<h1>〜<h6>）
  *   3. 番号の語：第N章・節・部・問・項・版、N章・N節（「6.4節」「第6章」「7章」）、§N.N
  *   4. 日付と時刻：N年・N月・N月N日・YYYY-MM-DD・YYYY/MM/DD・H:MM（「20日」だけは場面の数かもしれないので数える）
- *   5. 記号の付いた番号・ID：英字・#・_・- に続く数（U04・CH-06・#792・TERM-12・x2）、コードの中（`…`・<code>）
+ *   5. 記号の付いた番号・ID：英字で始まる語に続く数（U04・CH-06・TERM-12・x2・x_1）と # に続く数（#792）、コードの中（`…`・<code>）。
+ *      - は、前に英字があるときだけ ID の一部とみなす（25-10・100-80・-5 の数は数える）
  *   6. 行の頭の箇条書きの番号（「1. 」「1) 」）
  * 「7.2」のような節の参照は、本文に裸で書くと数に数える。数えたくなければ「7.2節」か「§7.2」と書く。
  */
@@ -257,7 +322,7 @@ export function countUnmarked(page: string): { text: string; around: string }[] 
     new RegExp(`${D}+\\s*月\\s*${D}+\\s*日`, "g"),
     new RegExp(`${D}+\\s*(?:年|月)`, "g"),
     new RegExp(`${D}{1,2}[:：]${D}{2}`, "g"),
-    new RegExp(`[A-Za-z#_\\-]+${D}+(?:[A-Za-z_\\-]+${D}*)*`, "g"),
+    new RegExp(`(?:[A-Za-z][A-Za-z_\\-]*|#)${D}+(?:[A-Za-z_\\-]+${D}*)*`, "g"),
   ];
   for (const rx of skip) t = t.replace(rx, (m) => " ".repeat(m.length));
   return [...t.matchAll(/[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/g)].map((m) => ({
