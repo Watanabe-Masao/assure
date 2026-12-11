@@ -9,7 +9,7 @@ import { CATALOG, call, core, present, type Datum } from "../vendor/tally-math/t
 class BookError extends Error {}
 const KNOWN = new Set(CATALOG.map((e) => e.id));
 
-type Expr = { call: string; args: Expr[] } | { data: string } | { def: string } | { num: string };
+type Expr = { if: Expr; then: Expr; else: Expr } | { call: string; args: Expr[] } | { data: string } | { def: string } | { num: string };
 export type Def = {
   id: string;
   meaning: string;
@@ -73,6 +73,18 @@ function evaluator(defs: Def[], raw: Raw) {
       const d = byId.get(e.def);
       if (!d) throw new BookError(`定義 ${e.def} が無い`);
       return ev(d.expr, [...seen, e.def]);
+    }
+    if ("if" in e) {
+      // 場合分け：条件が 1 なら then、0 なら else。結び付けとは別に、Tally の P-EQ で 0・1 を見分ける
+      const c = ev(e.if, seen);
+      const is = (k: string) => {
+        if (Array.isArray(c)) return false;
+        const r = call("P-EQ", [c, core.exact(core.q(k))]);
+        return r.ok && !Array.isArray(r.value) && core.toFraction((r.value as { value: core.Rational }).value) === "1";
+      };
+      if (is("1")) return ev(e.then, seen);
+      if (is("0")) return ev(e.else, seen);
+      throw new BookError("場合分けの条件が 0 でも 1 でもない");
     }
     if (!KNOWN.has(e.call)) throw new BookError(`関数の一覧に ${e.call} が無い`);
     const r = call(e.call, e.args.map((a) => ev(a, seen)));

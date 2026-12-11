@@ -7,8 +7,10 @@ import { call, CATALOG, core, present, type Datum } from "../vendor/tally-math/t
 /** Tally の関数の一覧（ID・引数・定義）。定義の本を書くときに読む（計算はしない）。 */
 export const TALLY_CATALOG = CATALOG.map((e) => ({ id: e.id, kind: e.kind, params: [...e.params], definition: e.definition }));
 
-/** 定義の式の節：Tally の ID の呼び出し・元のデータの名前・ほかの定義・数。 */
+/** 定義の式の節：Tally の ID の呼び出し・元のデータの名前・ほかの定義・数・場合分け。
+ *  場合分け { if, then, else }：if は 0 か 1 になる式（P-EQ・P-LT・P-LE など）。1 なら then、0 なら else だけを計算する（選ばなかった側は計算しない。例：分母が 0 なら 0）。 */
 export type Expr =
+  | { readonly if: Expr; readonly then: Expr; readonly else: Expr }
   | { readonly call: string; readonly args: readonly Expr[] }
   | { readonly data: string }
   | { readonly def: string }
@@ -60,6 +62,12 @@ export function bind(book: Book, id: string, data: Data): Bound {
       return Array.isArray(v) ? v.map((s) => core.exact(core.q(s))) : core.exact(core.q(v as string));
     }
     if ("def" in e) return evalDef(e.def);
+    if ("if" in e) {
+      const c = ev(e.if);
+      const t = !Array.isArray(c) && (c as core.Value).kind === "exact" ? core.toFraction((c as { value: core.Rational }).value) : undefined;
+      if (t !== "0" && t !== "1") throw new Refused(`場合分けの条件は 0 か 1 になる式で書く（${t ?? "数でない"}）`);
+      return ev(t === "1" ? e.then : e.else);
+    }
     const r = call(e.call, e.args.map(ev));
     if (!r.ok) throw new Refused(`${e.call}：${r.reason}`);
     for (const x of r.via) if (!via.includes(x)) via.push(x);

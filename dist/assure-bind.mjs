@@ -1823,6 +1823,12 @@ function bind(book, id, data) {
 			return Array.isArray(v) ? v.map((s) => core_exports.exact(core_exports.q(s))) : core_exports.exact(core_exports.q(v));
 		}
 		if ("def" in e) return evalDef(e.def);
+		if ("if" in e) {
+			const c = ev(e.if);
+			const t = !Array.isArray(c) && c.kind === "exact" ? core_exports.toFraction(c.value) : void 0;
+			if (t !== "0" && t !== "1") throw new Refused(`場合分けの条件は 0 か 1 になる式で書く（${t ?? "数でない"}）`);
+			return ev(t === "1" ? e.then : e.else);
+		}
 		const r = call(e.call, e.args.map(ev));
 		if (!r.ok) throw new Refused(`${e.call}：${r.reason}`);
 		for (const x of r.via) if (!via.includes(x)) via.push(x);

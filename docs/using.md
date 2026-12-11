@@ -30,6 +30,8 @@
 
 節は 4 種類：`{ "call": "ID", "args": [...] }`・`{ "data": "元のデータの名前" }`・`{ "def": "ほかの定義の id" }`・`{ "num": "数を書いた文字" }`。数は文字で書く（浮動小数を経ない）。
 
+場合分け：`{ "if": 条件, "then": 式, "else": 式 }`。条件は 0 か 1 になる式（`P-EQ`・`P-LT`・`P-LE`）で、選んだ側だけを計算する。例：売上が 0 の日は 0 `{ "if": { "call": "P-EQ", "args": [{ "data": "sales" }, { "num": "0" }] }, "then": { "num": "0" }, "else": { "call": "P-DIV", "args": [{ "data": "profit" }, { "data": "sales" }] } }`。
+
 使える ID と定義は `TALLY_CATALOG`（または Tally の `packages/tally-math/src/catalog.ts`）にある。
 
 ## 呼び方
